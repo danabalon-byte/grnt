@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cuenta de Google verificada. El correo viene en minúsculas.
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function mail() { return request.auth.token.email.lower(); }
+    // Miembro = existe el documento miembros/<correo> (lo crea Diego a mano en la consola; ver LEEME).
+    function isMember() { return signedIn() && exists(/databases/$(database)/documents/miembros/$(mail())); }
+    function myKey() { return get(/databases/$(database)/documents/miembros/$(mail())).data.k; }
+    function okStr(d, f, n) { return !(f in d) || (d[f] is string && d[f].size() <= n); }
+
+    // Cada persona solo puede leer SU propio documento de miembro (así la app sabe quién es). Nadie escribe aquí desde la app.
+    match /miembros/{email} {
+      allow get: if signedIn() && mail() == email;
+      allow list, create, update, delete: if false;
+    }
+
+    // Asistencia: un documento por carrera y persona. Cada uno solo escribe y borra el suyo.
+    match /asistencia/{id} {
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && request.resource.data.keys().hasOnly(['g', 'm', 'st', 'km', 't'])
+        && request.resource.data.keys().hasAll(['g', 'm', 'st', 'km', 't'])
+        && request.resource.data.m == myKey()
+        && request.resource.data.g is string
+        && request.resource.data.g.size() > 0 && request.resource.data.g.size() <= 120
+        && id == request.resource.data.g + '__' + myKey()
+        && request.resource.data.st in ['voy', 'tal', 'no']
+        && ((request.resource.data.km is number && request.resource.data.km >= 0 && request.resource.data.km <= 1000)
+            || (request.resource.data.km is string && request.resource.data.km.size() <= 20))
+        && request.resource.data.t is number;
+      allow delete: if isMember() && resource.data.m == myKey();
+    }
+
+    // Fichas de carrera: las ve y edita todo el equipo.
+    match /fichas/{g} {
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && g.size() > 0 && g.size() <= 120
+        && request.resource.data.keys().hasOnly(['precio', 'lugar', 'nota', 't'])
+        && request.resource.data.t is number
+        && okStr(request.resource.data, 'precio', 600)
+        && okStr(request.resource.data, 'lugar', 600)
+        && okStr(request.resource.data, 'nota', 600);
+      allow delete: if false;
+    }
+
+    // Perfiles: los ve todo el equipo; cada uno edita solo el suyo.
+    match /perfiles/{k} {
+      allow read: if isMember();
+      allow create, update: if isMember() && k == myKey()
+        && request.resource.data.keys().hasOnly(['obj', 'bici', 'nota', 't'])
+        && request.resource.data.t is number
+        && okStr(request.resource.data, 'obj', 400)
+        && okStr(request.resource.data, 'bici', 400)
+        && okStr(request.resource.data, 'nota', 400);
+      allow delete: if false;
+    }
+
+    // Todo lo demás, cerrado.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRNT</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161D" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GRNT">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<div class="wrap">
+
+
+<header class="top">
+  <div>
+    <div class="brand"><img class="logo" src="icon-192.png" alt="Logo TEAM GRNT" width="64" height="64"><h1>Carreras 2026–27</h1></div>
+    <p>94 opciones entre el 12 dic 2026 y el 5 dic 2027: brevets, gravel, granfondo y las pruebas del calendario Stay Ride 2027 (ruta, gravel y MTB: XCM, XCO, DH y Enduro). Cada integrante de TEAM GRNT marca a cuáles va.</p>
+  </div>
+  <div class="sr">
+    <div class="meds" aria-label="Avance Super Randonneur 2026">
+      <div class="med"><i>✓</i>200</div><div class="med"><i>✓</i>300</div><div class="med"><i>✓</i>400</div><div class="med pend"><i>600</i>falta</div>
+    </div>
+    <div class="srtxt"><b>Super Randonneur 2026</b><span>Solo falta el 600. <span id="sr-days"></span></span></div>
+  </div>
+</header>
+
+
+<section aria-labelledby="h-eq" id="eqsec">
+  <h2 class="sec" id="h-eq">TEAM GRNT</h2>
+  <div class="pick"><b>Tu cuenta</b><span id="who" class="grp"></span></div>
+  <p class="hint" id="dbmsg">Conectando con los datos del equipo…</p>
+  <div class="pick"><b>Paleta</b><span id="palsel" class="grp"></span></div>
+  <div class="pick"><b>Modo</b><span id="modesel" class="grp"></span></div>
+  <div class="pick"><b>Tarjetas</b><span id="laysel" class="grp"></span></div>
+</section>
+<section aria-labelledby="h-600">
+  <h2 class="sec" id="h-600">Tu 600</h2>
+  <div class="hero" id="hero"></div>
+  <h3 style="font-size:20px;margin:18px 0 8px">Los 600 de toda la temporada</h3>
+  <div class="strip" id="strip"></div>
+</section>
+<section aria-labelledby="h-gb">
+  <h2 class="sec" id="h-gb">Giro Biciados</h2>
+  <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Sus brevets y BikingMan Chile, que también organizan, con todas sus fechas marcadas con borde punteado naranja en el calendario y la lista. Dónde corren sus brevets: por verificar.</p>
+  <div class="strip" id="gbstrip"></div>
+</section>
+
+
+
+
+<section aria-labelledby="h-cal">
+  <h2 class="sec" id="h-cal">Calendario</h2>
+  <div class="bar" id="bar">
+    <details id="pred" class="dd2"><summary><span>Atajos</span><span id="pren" class="dn"></span></summary><div class="seg" id="presets" style="margin-top:-2px">
+      <button class="sb" id="p-all">Todas</button>
+      <button class="sb" id="p-600">Solo 600</button>
+      <button class="sb" id="p-n">Norte</button>
+      <button class="sb" id="p-n600">600 norte</button>
+      <button class="sb" id="p-gb" style="color:var(--gb)">Giro Biciados</button>
+    </div></details>
+    <div><b style="font-size:13px;color:var(--mute);font-weight:600">Distancia</b><div id="f-km"></div></div>
+    <details id="clubd" class="dd2"><summary><span>Organizador</span><span id="clubn"></span></summary><div id="f-club" class="sgrid" style="margin-top:-2px"></div></details>
+    <details id="biked" class="dd2"><summary><span>Disciplina</span><span id="siken" class="dn"></span></summary><div id="f-bike" class="sgrid" style="margin-top:-2px"></div></details>
+    <details id="fmtd" class="dd2"><summary><span>Formato</span><span id="fmtn" class="dn"></span></summary><div id="f-fmt" class="sgrid" style="margin-top:-2px"></div><div class="hint" id="fmt-h"></div></details>
+  </div>
+  <div class="tabs" role="tablist" style="margin-top:10px">
+    <button class="tab" role="tab" id="t-cards" aria-selected="true">Tarjetas</button>
+    <button class="tab" role="tab" id="t-cal" aria-selected="false">Meses</button>
+    <button class="tab" role="tab" id="t-mine" aria-selected="false">Mi agenda</button>
+    <button class="tab" role="tab" id="t-common" aria-selected="false">En común</button>
+    <button class="tab" role="tab" id="t-team" aria-selected="false">Equipo</button>
+  </div>
+  <div id="view"></div>
+</section>
+
+
+
+
+
+
+<section aria-labelledby="h-met">
+  <h2 class="sec" id="h-met">Método para no perderlas</h2>
+  <div class="met">
+    <div class="step"><span class="no">1</span><h3>Una sola fuente</h3><p>Esta página manda. Cada fecha tiene su botón «Agregar al calendario» que abre Google Calendar con el evento listo. Para ampliarla, dime la carrera, la fecha y la distancia y la sumo.</p></div>
+    <div class="step"><span class="no">2</span><h3>Tres avisos por brevet</h3><p>30 días antes: abrir inscripción y decidir. 7 días antes: pronóstico, equipo y rueda. 1 día antes: carnet, luces y bolsa lista.</p></div>
+    <div class="step"><span class="no">3</span><h3>Una carrera por fin de semana</h3><p>Los días con dos opciones del mismo club (400 y 600, 200 y 300) son para elegir una. Marca cuál con el botón del detalle y borra la otra.</p></div>
+    <div class="step"><span class="no">4</span><h3>Revisión el día 1</h3><p>El primero de cada mes mira el mes siguiente aquí: ¿falta alguna fecha nueva en la lista del club? Esa es la única forma de que no se te escape una.</p></div>
+  </div>
+  <div class="ver" style="margin-top:12px"><b>Sin fecha todavía.</b> Illapel: falta la fecha de la carrera; en cuanto la tengas la sumo.</div>
+  <div class="ver" style="margin-top:12px"><b>Por verificar.</b> (1) Los brevets se transcribieron como 29 filas desde 4 capturas: entre el 30/01 y el 06/02 y entre el 12/03 y el 20/03 las capturas no se tocan, así que podría faltar alguna fila. (2) La regla de Super Randonneur exige la serie 200, 300, 400 y 600 dentro del mismo año; por eso solo el 600 del 28/12/2026 cuenta para el SR 2026. Confírmalo con Brevet Chile. (3) No se pudo ubicar dónde corre Giro Biciados, por eso va aparte del norte y del sur. (4) Horas de partida e inscripción de cada brevet no estaban en las capturas. (5) Las 51 pruebas del calendario Stay Ride 2027 (corte 3 dic 2026) se copiaron de las seis láminas del post de t.ruedlinger.cycling.coach: las fechas pueden cambiar, cinco llevan «fecha tentativa» y las pruebas sin fecha confirmada están en el panel bajo las tarjetas y los meses. Los datos de cada una (sede, región, disciplina) son los de la lámina; precio, hora e inscripción siguen por verificar.</div>
+</section>
+
+</div>
+<div id="ov" hidden><div class="mod" role="dialog" aria-modal="true" aria-label="Ficha de la carrera"><button class="sm" id="mx" style="align-self:flex-end">Cerrar ✕</button><div id="detail"></div></div></div>
+
+
+<script src="firebase-config.js"></script>
+<script src="backend-firebase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
