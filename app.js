@@ -17,7 +17,7 @@ var F={km:{},club:{},bike:{},fmt:{}};
 var DISC=["Ruta","Gravel","MTB","XCM","XCO","DH","Enduro","Ciclocross"],AJ={pal:"",modo:"",lay:"masonry",disc:null,sr:false};
 function lsg(k){try{return localStorage.getItem(k)}catch(x){return null}}
 function lss(k,v){try{if(v==null||v==="")localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){}}
-(function(){var p=lsg("grnt_pal");AJ.pal=p==="1"||p==="3"?p:"";var m=lsg("grnt_theme");AJ.modo=m==="light"||m==="dark"?m:"";AJ.lay=lsg("grnt_lay")==="bento"?"bento":"masonry";var d=lsg("grnt_disc");if(d){try{var a=JSON.parse(d);if(Array.isArray(a))AJ.disc=a.filter(function(x){return DISC.indexOf(x)>=0})}catch(x){}}AJ.sr=lsg("grnt_sr")==="1"})();
+(function(){var p=lsg("grnt_pal");AJ.pal=p==="1"||p==="3"||p==="4"?p:"";var m=lsg("grnt_theme");AJ.modo=m==="light"||m==="dark"?m:"";AJ.lay=lsg("grnt_lay")==="bento"?"bento":"masonry";var d=lsg("grnt_disc");if(d){try{var a=JSON.parse(d);if(Array.isArray(a))AJ.disc=a.filter(function(x){return DISC.indexOf(x)>=0})}catch(x){}}AJ.sr=lsg("grnt_sr")==="1"})();
 function tags(e){return e.tg||CL[e.c].tp||[]}
 function nmE(e){return e.nm||CL[e.c].n}
 function plc(e){return e.pl||CL[e.c].z}
@@ -344,7 +344,7 @@ function adoptProf(fc){
   if(AJL||!ME)return;var p=PRF[ME],has=p&&("sr" in p);
   if(fc&&!has)return;
   AJL=true;
-  if(has){AJ.pal=p.pal==="1"||p.pal==="3"?p.pal:"";AJ.modo=p.modo==="light"||p.modo==="dark"?p.modo:"";AJ.lay=p.lay==="bento"?"bento":"masonry";AJ.disc=(p.dall===false&&Array.isArray(p.disc))?p.disc.filter(function(x){return DISC.indexOf(x)>=0}):null;AJ.sr=!!p.sr;ajSaveLocal();ajApply()}
+  if(has){AJ.pal=p.pal==="1"||p.pal==="3"||p.pal==="4"?p.pal:"";AJ.modo=p.modo==="light"||p.modo==="dark"?p.modo:"";AJ.lay=p.lay==="bento"?"bento":"masonry";AJ.disc=(p.dall===false&&Array.isArray(p.disc))?p.disc.filter(function(x){return DISC.indexOf(x)>=0}):null;AJ.sr=!!p.sr;ajSaveLocal();ajApply()}
   else saveProf({})
 }
 function listen(db){
@@ -412,12 +412,12 @@ function ajSet(k,v){AJ[k]=v;ajSaveLocal();saveProf({});ajApply();render()}
 var DISCO=false,APAO=false;
 function ajDraw(){
   function grp(id,ops,on,fn,seg){var w=document.getElementById(id);if(!w)return;w.innerHTML="";ops.forEach(function(o){var b=el("button",seg?"sb":"chip");b.type="button";b.textContent=o[1];b.setAttribute("aria-pressed",on(o[0])?"true":"false");b.onclick=function(){fn(o[0])};w.appendChild(b)})}
-  grp("palsel",[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"]],function(v){return v===AJ.pal},function(v){ajSet("pal",v)},1);
+  grp("palsel",[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"],["4","Cielo y escarlata"]],function(v){return v===AJ.pal},function(v){ajSet("pal",v)},1);
   grp("modesel",[["","Automático"],["light","Claro"],["dark","Oscuro"]],function(v){return v===AJ.modo},function(v){ajSet("modo",v)},1);
   grp("laysel",[["masonry","Masonry"],["bento","Bento"]],function(v){return v===AJ.lay},function(v){ajSet("lay",v)},1);
   grp("discsel",DISC.map(function(d){return[d,d]}),function(d){return AJ.disc===null||AJ.disc.indexOf(d)>=0},function(d){var cur=AJ.disc===null?DISC.slice():AJ.disc.slice(),i=cur.indexOf(d);if(i>=0)cur.splice(i,1);else cur.push(d);ajSet("disc",cur.length===DISC.length?null:cur)});
   var ds=document.getElementById("discsel");if(ds){ds.className="lng";[].forEach.call(ds.children,function(b){b.className="lb"})}
-  var ap=document.getElementById("aph");if(ap){var PL={"":"Actual","1":"Verde y rosa","3":"Gris y amarillo"},MO={"":"Automático",light:"Claro",dark:"Oscuro"};
+  var ap=document.getElementById("aph");if(ap){var PL={"":"Actual","1":"Verde y rosa","3":"Gris y amarillo","4":"Cielo y escarlata"},MO={"":"Automático",light:"Claro",dark:"Oscuro"};
     document.getElementById("apv").textContent=PL[AJ.pal||""]+" · "+MO[AJ.modo||""]+" · "+(AJ.lay==="bento"?"Bento":"Masonry");
     document.getElementById("apbox").hidden=!APAO;ap.setAttribute("aria-expanded",APAO?"true":"false");document.getElementById("apar").textContent=APAO?"⌃":"⌄";ap.onclick=function(){APAO=!APAO;ajDraw()}}
   var dv=document.getElementById("discv");if(dv){var on=AJ.disc===null?DISC:AJ.disc;dv.textContent=on.length===DISC.length?"Todas":on.length?on.join(", "):"Ninguna"}
