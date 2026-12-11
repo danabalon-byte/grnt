@@ -11,9 +11,9 @@
     var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches);
     d.className += ' spl' + (dark ? ' spl-d' : '');
   } catch (e) { return; }
-  /* Tiempos: la animación dura 1,6 s (curvas de nivel + logotipo). Se cierra cuando pasaron al menos 2 s Y la app ya tiene respuesta de sus datos
-     (grntSplashReady, que llama app.js); como tope máximo se cierra a los 3 s aunque la red esté lenta. */
-  var MIN = 2000, MAX = 3000, t0 = Date.now(), done = false, listo = false;
+  /* Tiempos: la coreografía dura 2,6 s (onda de curvas, logotipo, textos y perfil). Se cierra cuando pasaron al menos 2,6 s Y la app ya tiene respuesta de sus datos
+     (grntSplashReady, que llama app.js); como tope máximo se cierra a los 3,6 s aunque la red esté lenta. */
+  var MIN = 2600, MAX = 3600, t0 = Date.now(), done = false, listo = false;
   function quitar() {
     if (done) return; done = true;
     var s = document.getElementById('spl');
