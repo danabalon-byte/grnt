@@ -6,7 +6,7 @@ const BASE = `http://${HOST}/v1/projects/${PROJECT}/databases/(default)/document
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = (email, verified = true) => `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ iss: 'x', aud: PROJECT, sub: email, user_id: email, email, email_verified: verified, firebase: { sign_in_provider: 'google.com', identities: {} } })}.`;
 const DIEGO = jwt('diego@ejemplo.test'), BRUNO = jwt('bruno@ejemplo.test'), AJENO = jwt('otro@ejemplo.test'), NOVERIF = jwt('diego@ejemplo.test', false);
-const val = v => typeof v === 'string' ? { stringValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+const val = v => typeof v === 'boolean' ? { booleanValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : typeof v === 'string' ? { stringValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
 const fields = o => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, val(v)])) });
 async function call(method, path, token, body) {
   const r = await fetch(`${BASE}/${path}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -51,6 +51,29 @@ T('diego edita su perfil', 'ALLOW', async () => R(await call('PATCH', 'perfiles/
 T('diego NO edita el perfil de bruno', 'DENY', async () => R(await call('PATCH', 'perfiles/bruno', DIEGO, fields({ obj: 'x', t: Date.now() }))));
 T('perfil con campo extra', 'DENY', async () => R(await call('PATCH', 'perfiles/diego', DIEGO, fields({ obj: 'x', rol: 'admin', t: Date.now() }))));
 T('perfil con objetivo de 401 caracteres', 'DENY', async () => R(await call('PATCH', 'perfiles/diego', DIEGO, fields({ obj: 'x'.repeat(401), t: Date.now() }))));
+T('estrellas válidas (1 a 5) en la asistencia propia', 'ALLOW', async () => R(await call('PATCH', `asistencia/${G}__diego`, DIEGO, fields(asis('diego', 'voy', 0, { s: 4 })))));
+T('estrellas fuera de rango (6)', 'DENY', async () => R(await call('PATCH', `asistencia/${G}__diego`, DIEGO, fields(asis('diego', 'voy', 0, { s: 6 })))));
+T('estrellas en texto', 'DENY', async () => R(await call('PATCH', `asistencia/${G}__diego`, DIEGO, fields(asis('diego', 'voy', 0, { s: 'cinco' })))));
+T('perfil con ajustes válidos', 'ALLOW', async () => R(await call('PATCH', 'perfiles/diego', DIEGO, fields({ pal: '3', modo: 'dark', lay: 'bento', dall: false, disc: ['Ruta', 'Gravel'], sr: true, t: Date.now() }))));
+T('perfil con paleta inválida', 'DENY', async () => R(await call('PATCH', 'perfiles/diego', DIEGO, fields({ pal: '9', t: Date.now() }))));
+T('perfil con lista de disciplinas de 11', 'DENY', async () => R(await call('PATCH', 'perfiles/diego', DIEGO, fields({ disc: Array(11).fill('x'), t: Date.now() }))));
+const INV = (f, to, st = 'pend', extra = {}) => ({ g: G, f, to, st, t: Date.now(), du: true, ...extra });
+const IB = `${G}__diego__bruno`;
+T('diego invita a bruno', 'ALLOW', async () => R(await call('PATCH', `invitaciones/${IB}`, DIEGO, fields(INV('diego', 'bruno')))));
+T('no miembro invita', 'DENY', async () => R(await call('PATCH', `invitaciones/${IB}`, AJENO, fields(INV('diego', 'bruno')))));
+T('diego NO invita haciéndose pasar por bruno', 'DENY', async () => R(await call('PATCH', `invitaciones/${G}__bruno__diego`, DIEGO, fields(INV('bruno', 'diego')))));
+T('invitación a sí mismo', 'DENY', async () => R(await call('PATCH', `invitaciones/${G}__diego__diego`, DIEGO, fields(INV('diego', 'diego')))));
+T('invitación a un invitado inexistente', 'DENY', async () => R(await call('PATCH', `invitaciones/${G}__diego__pedro`, DIEGO, fields(INV('diego', 'pedro')))));
+T('invitación creada ya aceptada', 'DENY', async () => R(await call('PATCH', `invitaciones/${G}__diego__gabriel`, DIEGO, fields(INV('diego', 'gabriel', 'ok')))));
+T('invitación con id que no coincide', 'DENY', async () => R(await call('PATCH', `invitaciones/otro`, DIEGO, fields(INV('diego', 'bruno')))));
+T('miembro lee invitaciones', 'ALLOW', async () => R(await call('GET', `invitaciones/${IB}`, BRUNO)));
+T('no miembro lee invitaciones', 'DENY', async () => R(await call('GET', `invitaciones/${IB}`, AJENO)));
+T('bruno acepta la invitación', 'ALLOW', async () => R(await call('PATCH', `invitaciones/${IB}`, BRUNO, fields(INV('diego', 'bruno', 'ok')))));
+T('diego NO acepta su propia invitación', 'DENY', async () => { await seed(`invitaciones/${IB}`, INV('diego', 'bruno')); return R(await call('PATCH', `invitaciones/${IB}`, DIEGO, fields(INV('diego', 'bruno', 'ok')))); });
+T('bruno NO cambia quién invita', 'DENY', async () => R(await call('PATCH', `invitaciones/${IB}`, BRUNO, fields(INV('gabriel', 'bruno', 'ok')))));
+T('bruno rechaza la invitación', 'ALLOW', async () => R(await call('PATCH', `invitaciones/${IB}`, BRUNO, fields(INV('diego', 'bruno', 'no')))));
+T('diego NO borra una invitación de bruno', 'DENY', async () => { await seed(`invitaciones/${G}__bruno__gabriel`, INV('bruno', 'gabriel')); return R(await call('DELETE', `invitaciones/${G}__bruno__gabriel`, DIEGO)); });
+T('diego retira su invitación', 'ALLOW', async () => R(await call('DELETE', `invitaciones/${IB}`, DIEGO)));
 T('colección desconocida cerrada', 'DENY', async () => R(await call('PATCH', 'otra/a', DIEGO, fields({ x: 'y' }))));
 
 (async () => {
