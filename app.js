@@ -219,7 +219,7 @@ function teamBlock(e){
     var l=el("label"),t=document.createElement("span");t.textContent=c[1];var i=document.createElement(c[0]==="nota"?"textarea":"input");i.value=f[c[0]]||"";i.setAttribute("data-f",c[0]);if(c[0]==="nota")i.rows=2;i.placeholder="por completar";if(!DB)i.disabled=true;l.appendChild(t);l.appendChild(i);fi.appendChild(l)});
   box.appendChild(fi);
   if(!DB){var av=el("div","inv"),ap=el("div","hint",DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue.":DBST==="off"?"Esta copia no tiene base de datos del equipo: la ficha es solo de lectura.":"Para editar la ficha tienes que entrar con Google. Solo los 4 integrantes pueden editarla.");av.appendChild(ap);
-    if(DBST!=="off"&&window.GRNT_BACKEND){var eb=el("button","sm","Entrar con Google");eb.onclick=function(){eb.disabled=true;window.GRNT_BACKEND.signIn().catch(function(x){eb.disabled=false;eb.textContent="Reintentar ("+((x&&x.code)||"error")+")"})};av.appendChild(eb)}
+    if(DBST!=="off"&&window.GRNT_BACKEND){var eb=el("button","sm","Entrar con Google");eb.onclick=function(){openGis()};av.appendChild(eb)}
     box.appendChild(av)}
   var sv=el("button","sm","Guardar ficha");sv.disabled=!DB;
   sv.onclick=function(){var d={t:Date.now()};fi.querySelectorAll("[data-f]").forEach(function(i){d[i.getAttribute("data-f")]=i.value.slice(0,600)});DB.doc("fichas/"+g).set(d).then(function(){sv.textContent="Guardado"}).catch(function(){sv.textContent="No se pudo guardar"})};
@@ -296,11 +296,24 @@ function team(){
     g.appendChild(c)});
   v.appendChild(g)
 }
+var GISM=null;
+function closeGis(){if(GISM){GISM.remove();GISM=null}}
+function openGis(){
+  if(GISM||!window.GRNT_BACKEND)return;
+  var o=el("div","gn"),c=el("div","gn-c","<div class=\"gn-ic\">🔐</div><h2 class=\"gn-t\">Entrar a GRNT</h2><p class=\"gn-s\">Elige tu cuenta de Google. Debe ser la que está registrada en el equipo.</p><div id=\"gis-host\" style=\"display:flex;justify-content:center;min-height:44px;margin:10px 0\"></div><p class=\"gn-s\" id=\"gis-msg\" role=\"status\"></p><div class=\"gn-row\"><button class=\"btn\" id=\"gis-alt\">Probar otro método</button><button class=\"btn\" id=\"gis-x\">Cerrar</button></div>");
+  o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.appendChild(c);document.body.appendChild(o);GISM=o;
+  var msg=function(t){var m=document.getElementById("gis-msg");if(m)m.textContent=t},
+      fail=function(code){msg("No se pudo entrar (código: "+code+"). Prueba «otro método».")};
+  document.getElementById("gis-x").onclick=closeGis;
+  o.addEventListener("click",function(ev){if(ev.target===o)closeGis()});
+  document.getElementById("gis-alt").onclick=function(){msg("Abriendo Google…");window.GRNT_BACKEND.signIn().catch(function(x){var cd=(x&&x.code)||"error";msg(cd==="auth/popup-closed-by-user"||cd==="auth/cancelled-popup-request"?"Cerraste la ventana de Google.":"No se pudo entrar (código: "+cd+").")})};
+  window.GRNT_BACKEND.signInButton(document.getElementById("gis-host"),fail)
+}
 function picker(){
   var ws=["who","who2"].map(function(i){var w=document.getElementById(i);if(w)w.innerHTML="";return w}).filter(Boolean);
   var t=document.getElementById("dbmsg"),t2=document.getElementById("pf-h"),bi=document.getElementById("b-in"),msg;
   bi.hidden=true;
-  function doIn(btn){btn.disabled=true;window.GRNT_BACKEND.signIn().catch(function(x){btn.disabled=false;var c=(x&&x.code)||"error";t.textContent=c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"?"Cerraste la ventana de Google. Reintenta.":"No se pudo iniciar sesión (código: "+c+"). Reintenta."})}
+  function doIn(btn){btn.disabled=false;openGis()}
   if(DBST==="ok"&&ME){
     var m=MEM.filter(function(x){return x.k===ME})[0];
     ws.forEach(function(w){var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp);var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so)});
@@ -337,7 +350,7 @@ function startDb(){
   if(!B||!cfg||!cfg.apiKey||/PEGAR/.test(cfg.apiKey)){DBST="off";picker();return}
   var tm=setTimeout(function(){if(DBST==="wait"){DBST="err";picker()}},15000);
   B.start(cfg,{onState:function(st,info){
-    clearTimeout(tm);
+    clearTimeout(tm);closeGis();
     if(st==="in"){ME=info.key;DB=info.db;DBST="ok";listen(DB);render();return}
     DB=null;ME=null;DBST=st;AINF=info||{};picker();render()
   }})
