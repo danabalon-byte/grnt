@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap">
-<nav class="appbar" aria-label="Principal"><div class="brand"><img class="logo" src="icon-192.png" alt="Logo TEAM GRNT" width="34" height="34"><b>GRNT</b></div><div class="acts"><button class="ib" id="b-in" hidden>Entrar con Google</button><button class="ib" id="b-not" aria-label="Notificaciones">🔔<span id="nbad" class="bad" hidden></span></button></div></nav>
+<nav class="appbar" aria-label="Principal"><div class="brand"><img class="logo" src="icon-192.png" alt="Logo TEAM GRNT" width="34" height="34"><b>GRNT</b></div><div class="acts"><button class="ib" id="b-help" aria-label="Ayuda y recorrido">?</button><button class="ib" id="b-in" hidden>Entrar con Google</button><button class="ib" id="b-not" aria-label="Notificaciones">🔔<span id="nbad" class="bad" hidden></span></button></div></nav>
 
 <header class="top" data-v="cards">
   <div>
@@ -108,6 +108,10 @@
     <h4>Mis objetivos</h4>
     <button class="chip" id="b-agenda" style="align-self:flex-start">Ver mi agenda completa</button>
     <div id="pf-goals"></div>
+    <h4>Ayuda</h4>
+    <div class="pick"><b>Recorrido</b><span class="grp"><button class="chip" id="b-tour">Ver el recorrido</button></span></div>
+    <div class="pick"><b>Novedades</b><span class="grp"><button class="chip" id="b-news">Qué hay de nuevo</button></span></div>
+    <p class="hint" id="verinfo"></p>
   </section>
 <div id="ov" hidden><div class="mod" role="dialog" aria-modal="true" aria-label="Ficha de la carrera"><button class="sm" id="mx" style="align-self:flex-end">Cerrar ✕</button><div id="detail"></div></div></div>
 
@@ -128,5 +132,6 @@
 <script src="firebase-config.js"></script>
 <script src="backend-firebase.js"></script>
 <script src="app.js"></script>
+<script src="guia.js"></script>
 </body>
 </html>
