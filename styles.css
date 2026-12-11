@@ -449,7 +449,7 @@ html.spl.spl-d #spl{--sb:#0F2233;--sl:#4FB3E8;--so:.22;--sj:.55;--si:#F4F8FB;--s
 #spl .ln{fill:none;stroke:var(--sl);stroke-opacity:var(--so);stroke-width:1;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sdraw 1.5s ease-out .05s forwards}
 #spl .l2{stroke-opacity:var(--sj);stroke-width:1.8;animation-delay:.2s}
 #spl .spl-v{position:absolute;inset:0;background:radial-gradient(ellipse 210px 250px at 50% 40%,var(--sb) 0%,var(--sb) 38%,transparent 100%);opacity:.9}
-#spl .spl-c{position:absolute;left:0;right:0;top:30%;display:flex;flex-direction:column;align-items:center;gap:16px}
+#spl .spl-c{position:absolute;left:0;right:0;top:calc(50% - 66px);display:flex;flex-direction:column;align-items:center;gap:16px}
 #spl .spl-logo{width:132px;height:132px;overflow:visible}
 #spl .cb{stroke:var(--si);stroke-width:18;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;opacity:0;animation:sdrop .6s cubic-bezier(.2,.9,.3,1) .25s forwards}
 #spl .c1{fill:var(--st)}#spl .c2{fill:var(--sf);animation-name:sdrop2;animation-delay:.4s}#spl .c3{fill:var(--sr);animation-name:sdrop3;animation-delay:.5s}
