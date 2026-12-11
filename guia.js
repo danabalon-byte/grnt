@@ -61,7 +61,7 @@
     document.documentElement.classList.remove("tr-on");
     window.removeEventListener("resize", T.pos); window.removeEventListener("scroll", T.pos, true);
     document.removeEventListener("keydown", T.key, true);
-    var back = T.back; T = null;
+    var back = T.back; T = null; setTimeout(upModal, 300);
     window.scrollTo(0, 0);
     if (back && back.focus) try { back.focus(); } catch (e) {}
   }
@@ -155,7 +155,7 @@
     ls(KN, String(APP_VER));
     if (NW.parentNode) NW.parentNode.removeChild(NW);
     document.removeEventListener("keydown", NW._k, true);
-    NW = null;
+    NW = null; setTimeout(upModal, 300);
   }
   function openNews(all) {
     if (NW || T) return;
@@ -182,15 +182,30 @@
   }
 
   /* ---------- Aviso de versión nueva ---------- */
-  var barShown = false;
+  var pend = false, UP = null, upAsked = false;
+  function doReload(btn) { if (btn) { btn.disabled = true; btn.textContent = "Actualizando…"; } location.reload(); }
+  function closeUp() { if (UP) { if (UP.parentNode) UP.parentNode.removeChild(UP); document.removeEventListener("keydown", UP._k, true); UP = null; } }
+  function upModal() {
+    if (UP || !pend || T || NW) return;
+    upAsked = true;
+    var w = h("div", "gn"), c = h("div", "gn-c");
+    c.setAttribute("role", "alertdialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-label", "Actualización pendiente");
+    c.appendChild(h("div", "gn-ic", "🔄"));
+    c.appendChild(h("h3", "gn-t", "Hay una actualización pendiente"));
+    c.appendChild(h("p", "gn-p", "Salió una versión nueva de GRNT. Toca **Actualizar** para cargarla: tarda un segundo y no pierdes tus datos."));
+    var row = h("div", "gn-row"), later = h("button", "tr-act", "Más tarde"), go = h("button", "tr-next", "Actualizar");
+    later.type = "button"; go.type = "button";
+    later.onclick = closeUp; go.onclick = function () { doReload(go); };
+    row.appendChild(later); row.appendChild(go); c.appendChild(row); w.appendChild(c); document.body.appendChild(w); UP = w;
+    w._k = function (ev) { if (ev.key === "Escape") { ev.stopPropagation(); closeUp(); } };
+    document.addEventListener("keydown", w._k, true);
+    try { go.focus({ preventScroll: true }); } catch (e) { }
+  }
   function updateBar() {
-    if (barShown || $("updbar")) return; barShown = true;
-    var b = h("div", "updbar"); b.id = "updbar"; b.setAttribute("role", "status");
-    b.appendChild(h("span", "", "Hay una versión nueva de GRNT."));
-    var bt = h("button", "", "Actualizar"); bt.type = "button";
-    bt.onclick = function () { bt.disabled = true; bt.textContent = "Actualizando…"; location.reload(); };
-    var cl = h("button", "updx", "Luego"); cl.type = "button"; cl.onclick = function () { if (b.parentNode) b.parentNode.removeChild(b); barShown = false; };
-    b.appendChild(bt); b.appendChild(cl); document.body.appendChild(b);
+    if (pend) return; pend = true;
+    var b = $("b-upd"); if (b) { b.hidden = false; b.onclick = function () { upModal(); if (!UP) doReload(b); }; }
+    var nv = document.querySelector("#t-prof .bi"); if (nv) nv.classList.add("has-dot");
+    upModal();
   }
   if ("serviceWorker" in navigator) {
     var had = !!navigator.serviceWorker.controller;
@@ -207,7 +222,7 @@
     var c = $("b-news"); if (c) c.onclick = function () { openNews(true); };
     var v = $("verinfo"); if (v) v.textContent = "GRNT versión " + APP_VER + ". Tus datos del recorrido se guardan solo en este dispositivo.";
   }
-  window.GRNT_GUIA = { ver: APP_VER, tour: startTour, news: function () { openNews(true); }, updateBar: updateBar, steps: STEPS.length };
+  window.GRNT_GUIA = { ver: APP_VER, tour: startTour, news: function () { openNews(true); }, updateBar: updateBar, pending: function () { return pend; }, steps: STEPS.length };
   wire();
   setTimeout(function () {
     if (lg(KT) !== "1") startTour();

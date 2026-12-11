@@ -323,3 +323,16 @@ html.tr-on .bnav{transform:none!important}
 .updbar button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--m600);color:#fff;font:700 15px var(--fb);cursor:pointer}
 .updbar .updx{background:transparent;color:var(--mute);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.tr-spot,.tr-bar i{transition:none}.tr-prac.pop{animation:none}}
+
+.ib.upd{background:var(--m600);color:#fff;border-color:var(--m600);animation:updpulse 1.8s ease-in-out infinite}
+.ib.upd .dot{position:absolute;top:-4px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ffd23f;border:2px solid var(--bg)}
+.ib.upd[hidden]{display:none}
+.bn .bi.has-dot{position:relative}
+.bn .bi.has-dot::after{content:"";position:absolute;top:-2px;right:-5px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--card)}
+.gn-p{margin:0;font-size:15px;line-height:1.45}
+@keyframes updpulse{0%,100%{box-shadow:0 0 0 0 rgba(166,43,124,.45)}50%{box-shadow:0 0 0 8px rgba(166,43,124,0)}}
+@media (prefers-reduced-motion:reduce){.ib.upd{animation:none}}
+
+.appbar .acts{flex-wrap:nowrap}
+.ib{white-space:nowrap;font-size:14px;padding:8px 12px}
+@media (max-width:430px){.appbar .brand b{display:none}.ib{padding:8px 11px}}
