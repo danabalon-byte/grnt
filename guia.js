@@ -236,6 +236,7 @@
   window.GRNT_GUIA = { ver: APP_VER, tour: startTour, news: function () { openNews(true); }, updateBar: updateBar, pending: function () { return pend; }, steps: STEPS.length };
   wire();
   setTimeout(function () {
+    if (document.documentElement.classList.contains("emb")) return;
     if (lg(KT) !== "1") startTour();
     else if ((+lg(KN) || 0) < APP_VER) openNews(false);
   }, 1400);

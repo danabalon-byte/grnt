@@ -1,3 +1,7 @@
+/* Modo incrustado (dentro de Camino): ?embed=1&m=dark|light. Sin recorrido, la barra de secciones arriba y el modo lo manda Camino. */
+var EMB=/[?&]embed=1(&|$)/.test(location.search),EMBM="";
+if(EMB){document.documentElement.classList.add("emb");var _m=(location.search.match(/[?&]m=(dark|light)/)||[])[1];EMBM=_m||"";
+  window.addEventListener("message",function(ev){if(ev.origin!==location.origin)return;var d=ev.data;if(d&&d.grnt==="mode"){EMBM=d.m==="dark"||d.m==="light"?d.m:"";try{ajApply()}catch(e){}}})}
 
 /* Datos: fecha, km, club (SCL Santiago, VLD Valdivia, NUB Ñuble, GB Giro Biciados) */
 var CL={SR:{n:"Calendario Chile 2027 (Stay Ride)",z:"Chile",t:"SR",s:"Calendario Chile 2027",tp:[]},SCL:{n:"Brevet Chile Santiago",z:"Norte (Santiago)",t:"SCL",s:"Brevet · Santiago",tp:["Ruta","Individual"]},VLD:{n:"Ciclismo en Valdivia",z:"Sur (Valdivia)",t:"VLD",s:"Brevet · Valdivia",tp:["Ruta","Individual"]},NUB:{n:"Ultra Gravel Ñuble",z:"Ñuble",t:"ÑUB",s:"Brevet · Maule",tp:["Gravel","Individual"]},GB:{n:"Giro Biciados",z:"Sin ubicar",t:"GB",s:"Brevet · Giro",tp:["Ruta","Individual"]},BKM:{n:"BikingMan Chile (555 Chile) by Biciados",z:"Norte (Vicuña)",t:"BKM",s:"BikingMan by Biciados",tp:["Dupla"]},ILO:{n:"Rally Iloca (Iloca MTB y Gravel)",z:"Maule (Iloca)",t:"ILO",s:"Rally Iloca · Gravel",tp:["Gravel","MTB"]},LET:{n:"L'Étape Valdivia by Tour de France",z:"Sur (Valdivia)",t:"LÉT",s:"L’Étape · Valdivia",tp:["Ruta"]},VUE:{n:"Desafío Chile by La Vuelta",z:"Colchagua (Santa Cruz)",t:"VUE",s:"La Vuelta · Santa Cruz",tp:["Ruta"]},FFL:{n:"Fireflies Patagonia Final Climb",z:"Santiago (El Colorado)",t:"FFL",s:"Fireflies · El Colorado",tp:[]},DBS:{n:"Desafío Bci Subaru Power Ade",z:"Santiago (cordillera)",t:"DBS",s:"Desafío Subaru · Farellones",tp:["Ruta","MTB"]}};
@@ -399,7 +403,7 @@ function saveProf(extra){if(!DB||!ME)return;DB.doc("perfiles/"+ME).set(profDoc(e
 function ajApply(){
   var h=document.documentElement;
   if(AJ.pal)h.setAttribute("data-pal",AJ.pal);else h.removeAttribute("data-pal");
-  if(AJ.modo)h.setAttribute("data-theme",AJ.modo);else h.removeAttribute("data-theme");
+  var _mo=EMBM||AJ.modo;if(_mo)h.setAttribute("data-theme",_mo);else h.removeAttribute("data-theme");
   LAY=AJ.lay;
   document.getElementById("srbox").style.display=AJ.sr?"":"none";document.getElementById("herowrap").style.display=AJ.sr?"":"none";
   ajDraw();if(AJL||!ME)render()
