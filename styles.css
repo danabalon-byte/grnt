@@ -418,3 +418,8 @@ html.tr-on .bnav{transform:none!important}
 .lb:nth-child(n+5){border-top:1px solid var(--mute)}
 .lb[aria-pressed="true"]{background:color-mix(in srgb,var(--m600) 12%,var(--card));color:var(--m600);font-weight:700}
 .se-rb .lng{margin-top:2px}
+
+/* v6.1: Perfil sin vacío bajo el encabezado y con margen lateral */
+body.on-prof .wrap{padding-bottom:0}
+#pfsec{padding:0 16px 96px;max-width:980px;margin:0 auto;box-sizing:border-box}
+body.on-prof #pfsec{margin-top:14px}
