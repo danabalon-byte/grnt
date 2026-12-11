@@ -718,3 +718,12 @@ ajApply();render();
   window.addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(f)}},{passive:true})})();
 
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+
+/* Compartir GRNT: hoja de compartir del teléfono o, si no hay, copiar el enlace (siempre el de la app, sin ?embed). */
+(function(){var b=document.getElementById("b-share");if(!b)return;var v=document.getElementById("sharev"),tm=0;
+  function note(t){v.textContent=t;clearTimeout(tm);tm=setTimeout(function(){v.textContent="Copiar enlace"},2500)}
+  function copy(u){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(u).catch(function(){return old(u)})}catch(e){}return old(u)}
+  function old(u){return new Promise(function(ok,no){var t=document.createElement("textarea");t.value=u;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(t);t.select();var r=false;try{r=document.execCommand("copy")}catch(e){}document.body.removeChild(t);r?ok():no()})}
+  b.onclick=function(){var u=location.origin+location.pathname;
+    if(navigator.share){navigator.share({title:"GRNT",text:"Calendario de carreras del equipo GRNT",url:u}).catch(function(e){if(e&&e.name==="AbortError")return;copy(u).then(function(){note("Enlace copiado ✓")},function(){note("No se pudo copiar")})});return}
+    copy(u).then(function(){note("Enlace copiado ✓")},function(){note("No se pudo copiar")})}})();
