@@ -1,4 +1,4 @@
-/* Pantalla de carga con curvas de nivel. Solo se muestra si el navegador tiene la marca grnt_splash=1
+/* Pantalla de carga con el logotipo animado. Solo se muestra si el navegador tiene la marca grnt_splash=1
    (se activa abriendo la app con ?splash=1 y se quita con ?splash=0). Nunca dentro de Camino (?embed=1). */
 (function () {
   var d = document.documentElement, q = location.search, ls;
@@ -11,7 +11,7 @@
     var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches);
     d.className += ' spl' + (dark ? ' spl-d' : '');
   } catch (e) { return; }
-  /* Tiempos: la animación dura 2,0 s. Se cierra cuando pasaron al menos 2 s Y la app ya tiene respuesta de sus datos
+  /* Tiempos: la animación dura 1,6 s. Se cierra cuando pasaron al menos 2 s Y la app ya tiene respuesta de sus datos
      (grntSplashReady, que llama app.js); como tope máximo se cierra a los 3 s aunque la red esté lenta. */
   var MIN = 2000, MAX = 3000, t0 = Date.now(), done = false, listo = false;
   function quitar() {
