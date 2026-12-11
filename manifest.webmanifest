@@ -1,7 +1,7 @@
 {
   "name": "GRNT · Calendario de carreras",
   "short_name": "GRNT",
-  "description": "Calendario de carreras de TEAM GRNT: quién va, fichas y fechas en común.",
+  "description": "Calendario de carreras de GRNT TEAM: quién va, fichas y fechas en común.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

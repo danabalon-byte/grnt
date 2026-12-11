@@ -415,6 +415,7 @@ function ajDraw(){
   grp("palsel",[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"],["4","Cielo y escarlata"]],function(v){return v===AJ.pal},function(v){ajSet("pal",v)},1);
   grp("modesel",[["","Automático"],["light","Claro"],["dark","Oscuro"]],function(v){return v===AJ.modo},function(v){ajSet("modo",v)},1);
   grp("laysel",[["masonry","Masonry"],["bento","Bento"]],function(v){return v===AJ.lay},function(v){ajSet("lay",v)},1);
+  grp("splsel",[["0","Simple"],["1","Relieve"]],function(v){return v===(lsg("grnt_splash")==="1"?"1":"0")},function(v){lss("grnt_splash",v==="1"?"1":null);ajDraw()},1);
   grp("discsel",DISC.map(function(d){return[d,d]}),function(d){return AJ.disc===null||AJ.disc.indexOf(d)>=0},function(d){var cur=AJ.disc===null?DISC.slice():AJ.disc.slice(),i=cur.indexOf(d);if(i>=0)cur.splice(i,1);else cur.push(d);ajSet("disc",cur.length===DISC.length?null:cur)});
   var ds=document.getElementById("discsel");if(ds){ds.className="lng";[].forEach.call(ds.children,function(b){b.className="lb"})}
   var ap=document.getElementById("aph");if(ap){var PL={"":"Actual","1":"Verde y rosa","3":"Gris y amarillo","4":"Cielo y escarlata"},MO={"":"Automático",light:"Claro",dark:"Oscuro"};
