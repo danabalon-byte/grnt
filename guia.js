@@ -2,13 +2,17 @@
    Todo se guarda solo en este dispositivo (localStorage). No escribe nada en la base de datos. */
 (function () {
   "use strict";
-  var APP_VER = 5;
+  var APP_VER = 6;
   var NEWS = [
+    { v: 6, f: "11 dic 2026", t: [
+      "**Perfil en tres pestañas**: **Mi perfil** (tu cuenta, tu temporada y tus objetivos), **Secciones** (tus 3 secciones de Tarjetas) y **Ajustes** (paleta, modo, tarjetas, disciplinas y ayuda).",
+      "**Botoneras nuevas**: sin cajas, solo una línea recta entre opciones; la opción activa va en rosado con una barra abajo."
+    ] },
     { v: 5, f: "11 dic 2026", t: [
       "**Mis secciones, rediseñado**: filas desplegables, vista previa con el número de carreras y las condiciones activas como píldoras que se quitan con ✕. Objetivo, organizador y formato están en «Más criterios»."
     ] },
     { v: 4, f: "10 dic 2026", t: [
-      "**Mis secciones**: en Tarjetas ahora ves hasta 3 secciones tuyas. Tú les pones nombre y eliges disciplina, distancia, mes, objetivo, organizador y formato en **Perfil > Mis secciones**.",
+      "**Mis secciones**: en Tarjetas ahora ves hasta 3 secciones tuyas. Tú les pones nombre y eliges disciplina, distancia, mes, objetivo, organizador y formato en **Perfil > Secciones**.",
       "Un **buscador** dentro de **Filtro** para encontrar carreras por nombre, lugar, organizador o distancia."
     ] },
     { v: 3, f: "10 dic 2026", t: [

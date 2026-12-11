@@ -320,7 +320,7 @@ function picker(){
   function doIn(btn){btn.disabled=false;openGis()}
   if(DBST==="ok"&&ME){
     var m=MEM.filter(function(x){return x.k===ME})[0];
-    ws.forEach(function(w){var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp);var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so)});
+    ws.forEach(function(w){if(w.id!=="who2"){var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp)}var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so)});
     msg="Conectado: lo que marques lo ven los otros tres al instante, también sin conexión (se sincroniza al volver)."
   }else{
     if(DBST==="out"||DBST==="denied"||DBST==="err"){
@@ -375,7 +375,7 @@ function render(){
   document.getElementById("pren").textContent=PRE==="p-all"?"":PRE?document.getElementById(PRE).textContent:"Personalizado";
   ["p-all","p-600","p-n","p-n600","p-gb"].forEach(function(i){document.getElementById(i).setAttribute("aria-pressed",PRE===i?"true":"false")});
   picker();renderSecs();drawSecEdit();renderObj();renderMchips();renderBadge();renderSheets();
-  if(TAB==="prof"){var mm=MEM.filter(function(x){return x.k===ME})[0];document.getElementById("pf-t").textContent="Perfil"+(mm?" · "+mm.n:"");drawGoals();ajDraw()}
+  if(TAB==="prof"){var mm=MEM.filter(function(x){return x.k===ME})[0];document.getElementById("pf-t").textContent="Perfil"+(mm?" · "+mm.n:"");pfShow();drawPfHead();drawGoals();ajDraw()}
 }
 document.getElementById("p-all").onclick=function(){setF(function(){return 1},function(){return 1},"p-all")};
 document.getElementById("p-600").onclick=function(){setF(function(k){return k===600},function(){return 1},"p-600")};
@@ -405,15 +405,47 @@ function ajApply(){
   ajDraw();if(AJL||!ME)render()
 }
 function ajSet(k,v){AJ[k]=v;ajSaveLocal();saveProf({});ajApply();render()}
+var DISCO=false;
 function ajDraw(){
-  function grp(id,ops,on,fn){var w=document.getElementById(id);if(!w)return;w.innerHTML="";ops.forEach(function(o){var b=el("button","chip");b.textContent=o[1];b.setAttribute("aria-pressed",on(o[0])?"true":"false");b.onclick=function(){fn(o[0])};w.appendChild(b)})}
-  grp("palsel",[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"]],function(v){return v===AJ.pal},function(v){ajSet("pal",v)});
-  grp("modesel",[["","Automático"],["light","Claro"],["dark","Oscuro"]],function(v){return v===AJ.modo},function(v){ajSet("modo",v)});
-  grp("laysel",[["masonry","Masonry"],["bento","Bento"]],function(v){return v===AJ.lay},function(v){ajSet("lay",v)});
+  function grp(id,ops,on,fn,seg){var w=document.getElementById(id);if(!w)return;w.innerHTML="";ops.forEach(function(o){var b=el("button",seg?"sb":"chip");b.type="button";b.textContent=o[1];b.setAttribute("aria-pressed",on(o[0])?"true":"false");b.onclick=function(){fn(o[0])};w.appendChild(b)})}
+  grp("palsel",[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"]],function(v){return v===AJ.pal},function(v){ajSet("pal",v)},1);
+  grp("modesel",[["","Automático"],["light","Claro"],["dark","Oscuro"]],function(v){return v===AJ.modo},function(v){ajSet("modo",v)},1);
+  grp("laysel",[["masonry","Masonry"],["bento","Bento"]],function(v){return v===AJ.lay},function(v){ajSet("lay",v)},1);
   grp("discsel",DISC.map(function(d){return[d,d]}),function(d){return AJ.disc===null||AJ.disc.indexOf(d)>=0},function(d){var cur=AJ.disc===null?DISC.slice():AJ.disc.slice(),i=cur.indexOf(d);if(i>=0)cur.splice(i,1);else cur.push(d);ajSet("disc",cur.length===DISC.length?null:cur)});
-  grp("srsel",[["1","Mostrar mi Super Randonneur y «Tu 600»"]],function(){return AJ.sr},function(){ajSet("sr",!AJ.sr)})
+  var dv=document.getElementById("discv");if(dv){var on=AJ.disc===null?DISC:AJ.disc;dv.textContent=on.length===DISC.length?"Todas":on.length?on.join(", "):"Ninguna"}
+  var dh=document.getElementById("disch");if(dh){document.getElementById("discbox").hidden=!DISCO;dh.setAttribute("aria-expanded",DISCO?"true":"false");document.getElementById("discar").textContent=DISCO?"⌃":"⌄";dh.onclick=function(){DISCO=!DISCO;ajDraw()}}
+  var sw=document.getElementById("srsel");if(sw){sw.innerHTML="";var b=el("button","sw"+(AJ.sr?" on":""));b.type="button";b.setAttribute("role","switch");b.setAttribute("aria-checked",AJ.sr?"true":"false");b.setAttribute("aria-label","Mostrar mi Super Randonneur y «Tu 600»");b.onclick=function(){ajSet("sr",!AJ.sr)};sw.appendChild(b)}
 }
 
+
+
+/* ===== Perfil en subsecciones ===== */
+var PFT="p";
+function pfShow(){
+  ["p","s","a"].forEach(function(t){var b=document.getElementById("pt-"+t),p=document.getElementById("pp-"+t);if(b)b.setAttribute("aria-selected",t===PFT?"true":"false");if(p)p.hidden=t!==PFT})
+}
+function drawPfHead(){
+  var m=MEM.filter(function(x){return x.k===ME})[0];
+  document.getElementById("pf-nm").textContent=m?m.n:"Perfil";
+  document.getElementById("pf-av").textContent=m?m.n.charAt(0).toUpperCase():"?";
+  document.getElementById("pf-st").textContent=DBST==="ok"&&ME?"Sesión activa":"Sin sesión";
+  var st=document.getElementById("pf-stats");st.innerHTML="";
+  if(ME){
+    var voy=0,tal=0;upcoming().forEach(function(g){var x=att(g.k,ME);if(x&&x.st==="voy")voy++;else if(x&&x.st==="tal")tal++});
+    var inv=0;Object.keys(INV).forEach(function(id){var i=INV[id];if(i&&i.to===ME&&i.st==="pend"){var g=grp(i.g);if(g&&until(g.e)>=0)inv++}});
+    [[voy,"Voy"],[tal,"Tal vez"],[inv,inv===1?"Invitación":"Invitaciones"]].forEach(function(x){var d=el("div");d.innerHTML="<b>"+x[0]+"</b><span>"+x[1]+"</span>";st.appendChild(d)})
+  }
+  var f=document.getElementById("pf-fields");
+  if(f.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  f.innerHTML="";
+  if(!ME){f.appendChild(el("div","hint","Entra con Google para completar tu temporada."));return}
+  var p=PRF[ME]||{};
+  [["obj","Objetivo del año","Por completar"],["bici","Bici","Por completar"],["nota","Nota","Por completar"]].forEach(function(c,i){
+    var r=el("label","se-fr se-in"),k=el("span","k");k.textContent=c[1];var inp=el("input");inp.type="text";inp.maxLength=400;inp.value=p[c[0]]||"";inp.placeholder=c[2];inp.setAttribute("aria-label",c[1]);
+    var tm=null;inp.oninput=function(){clearTimeout(tm);tm=setTimeout(function(){var x={};x[c[0]]=inp.value.slice(0,400);if(!PRF[ME])PRF[ME]={};PRF[ME][c[0]]=x[c[0]];saveProf(x)},700)};
+    r.appendChild(k);r.appendChild(inp);f.appendChild(r)})
+}
+['p','s','a'].forEach(function(t){var b=document.getElementById("pt-"+t);if(b)b.onclick=function(){PFT=t;pfShow();window.scrollTo(0,0);if(t==="s")drawSecEdit()}});
 
 /* ===== Mis secciones (hasta 3 por integrante, se guardan en perfiles/<yo>.sec como texto JSON) ===== */
 var SECS=null,SECN=["Mi sección 1","Mi sección 2","Mi sección 3"],SECI=0,SECT=0,SEC_OBJ=[["","Cualquiera"],["voy","Voy"],["tal","Tal vez"],["s4","★ 4 o más"],["sin","Sin responder"]];
@@ -448,12 +480,12 @@ function secMut(fn){if(!SECS)SECS=secList().map(secClean);fn();SECS=SECS.slice(0
 function renderSecs(){
   var w=document.getElementById("mysec");if(!w)return;w.innerHTML="";
   var l=secList();
-  if(!l.length){var h=el("div","hint");h.textContent=ME?"Crea tus secciones en Perfil › Mis secciones: elige disciplina, distancia, mes y más, y verás aquí tus carreras.":"Entra con Google para ver y configurar tus secciones.";w.appendChild(h);return}
+  if(!l.length){var h=el("div","hint");h.textContent=ME?"Crea tus secciones en Perfil › Secciones: elige disciplina, distancia, mes y más, y verás aquí tus carreras.":"Entra con Google para ver y configurar tus secciones.";w.appendChild(h);return}
   l.forEach(function(s,i){
     var all=secEvents(s),up=all.filter(function(e){return until(e)>=0}),sec=el("div","msec"),hd=el("div","msh"),t=el("h2","sec");
     t.textContent=s.n||SECN[i];hd.appendChild(t);var c=el("span","msn");c.textContent=up.length+(up.length===1?" carrera":" carreras");hd.appendChild(c);sec.appendChild(hd);
     var st=el("div","strip");
-    if(!up.length){var em=el("div","hint");em.textContent="Ninguna carrera próxima con estos criterios. Cámbialos en Perfil › Mis secciones.";sec.appendChild(em)}
+    if(!up.length){var em=el("div","hint");em.textContent="Ninguna carrera próxima con estos criterios. Cámbialos en Perfil › Secciones.";sec.appendChild(em)}
     else{
       up.slice(0,14).forEach(function(x){var b=el("button","s600"+(isGB(x)?" gbc":""),'<span class="d">'+x.d+' '+MES[x.m-1].slice(0,3)+" "+String(x.y).slice(2)+'</span><span class="w">'+DIA[x.dt.getDay()]+'</span><span class="km">'+(x.km?x.km+" km":(x.lb||"?"))+'</span><span class="n">'+when(x)+'</span>');b.onclick=function(){SEL=x.id;OPEN=1;render()};st.appendChild(b)});
       sec.appendChild(st);
@@ -462,10 +494,26 @@ function renderSecs(){
     w.appendChild(sec)
   })
 }
-var SECO={},SECMORE=false;
+var SECO={},SECMORE=false,SECV="list";
 function secSum(s,k){
   var L={d:function(){return s.d.join(", ")},k:function(){return s.k.join(", ")},m:function(){return s.m.map(function(i){return MES[i-1].slice(0,3)}).join(", ")},x:function(){return s.x.map(function(c){return CL[c]?CL[c].s:c}).join(", ")},f:function(){return s.f.join(", ")},o:function(){var r=SEC_OBJ.filter(function(o){return o[0]===s.o})[0];return r?r[1]:""}};
   var t=L[k]();return t
+}
+function secDesc(s){
+  var p=[];if(s.d.length)p.push(s.d.join(", "));if(s.k.length)p.push(s.k.join(", ")+" km");if(s.m.length)p.push(s.m.map(function(i){return MES[i-1].slice(0,3)}).join(", "));
+  if(s.o)p.push(secSum(s,"o"));if(s.x.length)p.push(secSum(s,"x"));if(s.f.length)p.push(s.f.join(", "));
+  return p.length?p.join(" · "):"Todas las carreras"
+}
+function drawSecList(w,l){
+  var lab=el("div","pf-lab");lab.textContent="Tus secciones en Tarjetas · "+l.length+" de 3";w.appendChild(lab);
+  if(l.length){var c=el("div","se-lst");
+    l.forEach(function(s,i){var up=secEvents(s).filter(function(e){return until(e)>=0}).length,b=el("button","se-sec");b.type="button";
+      b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="ct"><b></b><small>próximas</small></span><span class="ar">›</span>';
+      b.querySelector(".n").textContent=i+1;b.querySelector(".t b").textContent=s.n||SECN[i];b.querySelector(".t span").textContent=secDesc(s);b.querySelector(".ct b").textContent=up;
+      b.onclick=function(){SECI=i;SECV="edit";drawSecEdit();window.scrollTo(0,0)};c.appendChild(b)});
+    w.appendChild(c)}
+  else{var e0=el("p","hint");e0.textContent="Aún no tienes secciones. Agrega una y elige qué carreras quieres ver en Tarjetas.";w.appendChild(e0)}
+  if(l.length<3){var ad=el("button","se-add");ad.type="button";ad.textContent="+ Agregar sección · "+(l.length?"queda"+(3-l.length===1?"":"n")+" "+(3-l.length):"hasta 3");ad.onclick=function(){secMut(function(){SECS.push({n:"",d:[],k:[],m:[],o:"",x:[],f:[]});SECI=SECS.length-1});SECV="edit";drawSecEdit();window.scrollTo(0,0)};w.appendChild(ad)}
 }
 function drawSecEdit(){
   var w=document.getElementById("secedit");if(!w)return;
@@ -473,6 +521,8 @@ function drawSecEdit(){
   w.innerHTML="";
   if(!ME){var h=el("p","hint");h.textContent="Entra con Google para configurar tus secciones.";w.appendChild(h);return}
   var l=secList();if(SECI>=Math.max(l.length,1))SECI=0;
+  if(SECV==="list"||!l.length){drawSecList(w,l);return}
+  var bk=el("button","se-back");bk.type="button";bk.textContent="‹ Mis secciones";bk.onclick=function(){SECV="list";drawSecEdit()};w.appendChild(bk);
   var tb=el("div","se-seg");
   l.forEach(function(s,i){var b=el("button",i===SECI?"on":"");b.textContent=(i+1)+" · "+(s.n||SECN[i]);b.onclick=function(){SECI=i;drawSecEdit()};tb.appendChild(b)});
   if(l.length<3){var ad=el("button","add");ad.setAttribute("aria-label","Agregar sección");ad.textContent="+";ad.onclick=function(){secMut(function(){SECS.push({n:"",d:[],k:[],m:[],o:"",x:[],f:[]});SECI=SECS.length-1})};tb.appendChild(ad)}
@@ -522,8 +572,8 @@ function drawSecEdit(){
     rowOf("f","Formato",chips("f",[["Individual","Individual"],["Dupla","Dupla"]]));
   }
   w.appendChild(lst);
-  var ft=el("div","se-ft"),rm=el("button","se-rm");rm.type="button";rm.textContent="Quitar sección";rm.onclick=function(){secMut(function(){SECS.splice(SECI,1);SECI=0})};
-  var ok=el("button","se-ok");ok.type="button";ok.textContent="Listo";ok.onclick=function(){SECO={};drawSecEdit();var t=document.getElementById("t-cards");if(t)t.click()};
+  var ft=el("div","se-ft"),rm=el("button","se-rm");rm.type="button";rm.textContent="Quitar sección";rm.onclick=function(){secMut(function(){SECS.splice(SECI,1);SECI=0});SECV="list";drawSecEdit()};
+  var ok=el("button","se-ok");ok.type="button";ok.textContent="Listo";ok.onclick=function(){SECO={};SECV="list";drawSecEdit();window.scrollTo(0,0)};
   ft.appendChild(rm);ft.appendChild(ok);w.appendChild(ft)
 }
 function adoptSec(){

@@ -99,24 +99,38 @@
 </div>
   <section id="pfsec" class="pn" style="display:none">
     <h3 id="pf-t">Perfil</h3>
-    <div class="pick"><b>Cuenta</b><span id="who2" class="grp"></span></div>
-    <p class="hint" id="pf-h"></p>
-    <div class="pick"><b>Paleta</b><span id="palsel" class="grp"></span></div>
-    <div class="pick"><b>Modo</b><span id="modesel" class="grp"></span></div>
-    <div class="pick"><b>Tarjetas</b><span id="laysel" class="grp"></span></div>
-    <div class="pick"><b>Disciplinas que quiero ver</b><span id="discsel" class="grp"></span></div>
-    <p class="hint">Las que apagues se ocultan del calendario, las tarjetas y tu agenda. MTB cubre las pruebas de MTB sin subtipo; XCM, XCO, DH y Enduro se eligen aparte.</p>
-    <div class="pick"><b>Super Randonneur</b><span id="srsel" class="grp"></span></div>
-    <h4>Mis secciones</h4>
-    <p class="hint">Hasta 3 secciones con las carreras que quieres ver en Tarjetas. Ponles nombre y elige disciplina, distancia, mes, objetivo, organizador y formato.</p>
-    <div id="secedit"></div>
-    <h4>Mis objetivos</h4>
-    <button class="chip" id="b-agenda" style="align-self:flex-start">Ver mi agenda completa</button>
-    <div id="pf-goals"></div>
-    <h4>Ayuda</h4>
-    <div class="pick"><b>Recorrido</b><span class="grp"><button class="chip" id="b-tour">Ver el recorrido</button></span></div>
-    <div class="pick"><b>Novedades</b><span class="grp"><button class="chip" id="b-news">Qué hay de nuevo</button></span></div>
-    <p class="hint" id="verinfo"></p>
+    <div class="pf-tabs" id="pf-tabs" role="tablist" aria-label="Perfil">
+      <button id="pt-p" role="tab" aria-selected="true">Mi perfil</button><button id="pt-s" role="tab" aria-selected="false">Secciones</button><button id="pt-a" role="tab" aria-selected="false">Ajustes</button>
+    </div>
+    <div id="pp-p" class="ppane">
+      <div class="idc"><div class="av" id="pf-av" aria-hidden="true"></div><div class="idt"><b id="pf-nm">Perfil</b><span id="pf-st"></span></div><span id="who2" class="who2"></span></div>
+      <p class="hint" id="pf-h"></p>
+      <div class="pf-st" id="pf-stats"></div>
+      <div class="pf-lab">Mi temporada</div>
+      <div class="se-lst" id="pf-fields"></div>
+      <div class="se-lst" style="margin-top:10px"><div class="se-rh" id="sr-row"><span class="k">Mostrar mi Super Randonneur y «Tu 600»</span><span id="srsel" class="sw-w"></span></div></div>
+      <div class="pf-lab">Mis objetivos</div>
+      <div id="pf-goals"></div>
+      <div class="se-lst" style="margin-top:8px"><button class="se-rh" id="b-agenda" type="button"><span class="k">Ver mi agenda completa</span><span class="v"></span><span class="ar">›</span></button></div>
+    </div>
+    <div id="pp-s" class="ppane" hidden><div id="secedit"></div></div>
+    <div id="pp-a" class="ppane" hidden>
+      <div class="pf-lab">Apariencia</div>
+      <div class="se-lst">
+        <div class="se-fr"><div class="k">Paleta</div><span id="palsel" class="seg"></span></div>
+        <div class="se-fr"><div class="k">Modo</div><span id="modesel" class="seg"></span></div>
+        <div class="se-fr"><div class="k">Tarjetas</div><span id="laysel" class="seg"></span></div>
+      </div>
+      <div class="pf-lab">Qué carreras veo</div>
+      <div class="se-lst"><button class="se-rh" id="disch" type="button" aria-expanded="false"><span class="k">Disciplinas</span><span class="v s" id="discv"></span><span class="ar" id="discar">⌄</span></button>
+        <div class="se-rb" id="discbox" hidden><span id="discsel" class="grp"></span><p class="hint" style="margin:10px 0 0">Las que apagues se ocultan del calendario, las tarjetas y tu agenda. MTB cubre las pruebas de MTB sin subtipo; XCM, XCO, DH y Enduro se eligen aparte.</p></div></div>
+      <div class="pf-lab">Ayuda</div>
+      <div class="se-lst">
+        <button class="se-rh" id="b-tour" type="button"><span class="k">Recorrido</span><span class="v">Ver</span><span class="ar">›</span></button>
+        <button class="se-rh" id="b-news" type="button" style="border-top:1px solid var(--line)"><span class="k">Novedades</span><span class="v">Qué hay de nuevo</span><span class="ar">›</span></button>
+      </div>
+      <p class="hint" id="verinfo" style="text-align:center"></p>
+    </div>
   </section>
 <div id="ov" hidden><div class="mod" role="dialog" aria-modal="true" aria-label="Ficha de la carrera"><button class="sm" id="mx" style="align-self:flex-end">Cerrar ✕</button><div id="detail"></div></div></div>
 
