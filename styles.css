@@ -442,9 +442,15 @@ html.emb .appbar{margin-top:0}
 
 /* Pantalla de carga: logotipo GRANITO animado con color (solo si html.spl; se activa con ?splash=1 o en Perfil → Apariencia) */
 #spl{display:none}
-html.spl #spl{display:block;position:fixed;inset:0;z-index:99999;overflow:hidden;background:#EAF3FA;--sm:#4A5C6E;--lg-ink:#0F2233;--lg-top:#BFE0F3;--lg-left:#E6F1FA;--lg-a:#C8161B;--lg-b:#2C99D6;transition:opacity .35s ease}
-html.spl.spl-d #spl{background:#0F2233;--sm:#A9BBCC;--lg-ink:#F4F8FB;--lg-top:#2F6A93;--lg-left:#1B3A57;--lg-a:#FF7A7D;--lg-b:#4FB3E8}
+html.spl #spl{display:block;position:fixed;inset:0;z-index:99999;overflow:hidden;background:#EAF3FA;--sm:#4A5C6E;--lg-ink:#0F2233;--lg-top:#BFE0F3;--lg-left:#E6F1FA;--lg-a:#C8161B;--lg-b:#2C99D6;--sb:#EAF3FA;--sl:#2C99D6;--so:.30;--sj:.65;transition:opacity .35s ease}
+html.spl.spl-d #spl{background:#0F2233;--sm:#A9BBCC;--lg-ink:#F4F8FB;--lg-top:#2F6A93;--lg-left:#1B3A57;--lg-a:#FF7A7D;--lg-b:#4FB3E8;--sb:#0F2233;--sl:#4FB3E8;--so:.22;--sj:.55}
 #spl.out{opacity:0;pointer-events:none}
+#spl .spl-bg{position:absolute;inset:0;width:100%;height:100%}
+#spl .ln{fill:none;stroke:var(--sl);stroke-opacity:var(--so);stroke-width:1;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sdraw 1.5s ease-out .05s forwards}
+#spl .l2{stroke-opacity:var(--sj);stroke-width:1.8;animation-delay:.2s}
+#spl .spl-v{position:absolute;inset:0;background:radial-gradient(ellipse 250px 230px at 50% 45%,var(--sb) 0%,var(--sb) 42%,transparent 100%);opacity:.92}
+@keyframes sdraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#spl .ln{animation:none;stroke-dashoffset:0}}
 #spl .spl-c{position:absolute;left:0;right:0;top:50%;transform:translateY(-56%);display:flex;flex-direction:column;align-items:center;gap:26px}
 #spl .spl-logo{width:min(74vw,300px);height:auto;overflow:visible}
 #spl .lg-ink{fill:var(--lg-ink)}
