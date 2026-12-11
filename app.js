@@ -162,7 +162,7 @@ function addUnd(){var v=document.getElementById("view"),u=undated();if(u)v.appen
 
 /* ===== Capa de equipo (datos compartidos en db) ===== */
 var MEM=[{k:"gerardo",n:"Gerardo",s:"Ger",c:"#12755D"},{k:"bruno",n:"Bruno",s:"Bru",c:"#2459C4"},{k:"gabriel",n:"Gabriel",s:"Gab",c:"#B85F0B"},{k:"diego",n:"Diego",s:"Die",c:"#A62B7C"}];
-var ME=null,DB=null,DBST="wait",ATT={},FIC={},PRF={},ST={voy:"Voy",tal:"Tal vez",no:"No voy"},ONLY2=false;
+var ME=null,DB=null,DBST="wait",AINF={},ATT={},FIC={},PRF={},ST={voy:"Voy",tal:"Tal vez",no:"No voy"},ONLY2=false;
 
 if(!MEM.some(function(m){return m.k===ME}))ME=null;
 function gk(e){return e.nm?e.iso+"_"+e.c+"_"+e.nm.toLowerCase().replace(/[^a-z0-9]+/g,"-"):e.iso+"_"+e.c}
@@ -294,8 +294,13 @@ function picker(){
     ws.forEach(function(w){var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp);var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so)});
     msg="Conectado: lo que marques lo ven los otros tres al instante, también sin conexión (se sincroniza al volver)."
   }else{
-    if(DBST==="out"||DBST==="denied"||DBST==="err"){bi.hidden=false;bi.disabled=false;bi.onclick=function(){doIn(bi)};ws.forEach(function(w){var si=el("button","chip","Entrar con Google");si.onclick=function(){doIn(si)};w.appendChild(si)})}
-    msg=DBST==="wait"?"Conectando con los datos del equipo…":DBST==="out"?"Entra con tu cuenta de Google para marcar asistencia y editar fichas. El calendario se ve sin entrar."+(window.GRNT_AUTHERR?" (Error al volver de Google: "+window.GRNT_AUTHERR+")":""):DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue o entra con otra.":DBST==="off"?"Esta copia aún no tiene configurada la base de datos del equipo: puedes mirar el calendario, pero no guardar asistencia.":"No se pudo conectar con los datos del equipo. Revisa tu conexión."
+    if(DBST==="out"||DBST==="denied"||DBST==="err"){
+      var lab=DBST==="out"?"Entrar":DBST==="denied"?"Cambiar cuenta":"Reintentar",lab2=DBST==="out"?"Entrar con Google":DBST==="denied"?"Cambiar de cuenta de Google":"Reintentar conexión";
+      var act=function(btn){if(DBST==="err"){location.reload();return}if(DBST==="denied"&&window.GRNT_BACKEND){btn.disabled=true;window.GRNT_BACKEND.signOut().then(function(){doIn(btn)},function(){doIn(btn)});return}doIn(btn)};
+      bi.hidden=false;bi.disabled=false;bi.textContent=lab;bi.setAttribute("aria-label",lab2);bi.onclick=function(){act(bi)};
+      ws.forEach(function(w){var si=el("button","chip",lab2);si.onclick=function(){act(si)};w.appendChild(si)})
+    }
+    msg=DBST==="wait"?"Conectando con los datos del equipo…":DBST==="out"?"Entra con tu cuenta de Google para marcar asistencia y editar fichas. El calendario se ve sin entrar."+(window.GRNT_AUTHERR?" (Error al volver de Google: "+window.GRNT_AUTHERR+")":""):DBST==="denied"?"La cuenta "+(AINF.email||"de Google")+" no está autorizada en el equipo. Pídele a Diego que la agregue o usa «Cambiar cuenta».":DBST==="off"?"Esta copia aún no tiene configurada la base de datos del equipo: puedes mirar el calendario, pero no guardar asistencia.":"Tu sesión de Google está activa"+(AINF.email?" ("+AINF.email+")":"")+", pero no se pudo leer la lista del equipo"+(AINF.code?" (código: "+AINF.code+")":"")+". Revisa tu conexión y pulsa «Reintentar»."
   }
   if(t)t.textContent=msg;
   if(t2)t2.textContent=DBST==="ok"?"Tus ajustes se guardan en tu cuenta y te siguen a cualquier teléfono.":"Sin sesión: tus ajustes se guardan solo en este teléfono."
@@ -322,7 +327,7 @@ function startDb(){
   B.start(cfg,{onState:function(st,info){
     clearTimeout(tm);
     if(st==="in"){ME=info.key;DB=info.db;DBST="ok";listen(DB);render();return}
-    DB=null;ME=null;DBST=st;picker();render()
+    DB=null;ME=null;DBST=st;AINF=info||{};picker();render()
   }})
 }
 function render(){
@@ -422,16 +427,24 @@ function notifs(){
   var l=[];if(!ME)return l;
   Object.keys(INV).forEach(function(id){
     var i=INV[id],g=grp(i.g);if(!g||until(g.e)<0)return;var gn=gname(g),a=mname(i.f),b=mname(i.to);
-    if(i.to===ME&&i.st==="pend")l.push({id:id,i:i,t:i.t,act:1,txt:a+" te invita "+(i.du?"a competir en dupla en ":"a correr ")+gn+"."});
-    else if(i.st==="ok"&&i.f!==ME&&i.to!==ME)l.push({id:id,t:i.t,txt:b+" aceptó "+(i.du?"competir en dupla con "+a+" en ":"correr con "+a+" ")+gn+"."});
-    else if(i.st==="ok"&&i.f===ME)l.push({id:id,t:i.t,txt:b+" aceptó tu invitación a "+gn+"."});
-    else if(i.st==="no"&&i.f===ME)l.push({id:id,t:i.t,txt:b+" rechazó tu invitación a "+gn+"."});
-    else if(i.st==="pend"&&i.f===ME)l.push({id:id,t:i.t,txt:"Invitaste a "+b+" a "+gn+": pendiente.",cancel:1})
+    var q=i.du?"competir en dupla en ":"correr ",aMe=i.f===ME,bMe=i.to===ME;
+    if(i.st==="pend"){
+      if(bMe)l.push({id:id,i:i,t:i.t,act:1,txt:a+" te invita a "+q+gn+"."});
+      else if(aMe)l.push({id:id,t:i.t,txt:"Invitaste a "+b+" a "+q+gn+": pendiente.",cancel:1})
+    }else if(i.st==="ok"){
+      if(aMe)l.push({id:id,t:i.t,txt:b+" aceptó tu invitación a "+q+gn+"."});
+      else if(bMe)l.push({id:id,t:i.t,own:1,txt:"Aceptaste la invitación de "+a+" a "+q+gn+"."});
+      else l.push({id:id,t:i.t,txt:b+" aceptó la invitación de "+a+" a "+q+gn+"."})
+    }else if(i.st==="no"){
+      if(aMe)l.push({id:id,t:i.t,txt:b+" rechazó tu invitación a "+q+gn+"."});
+      else if(bMe)l.push({id:id,t:i.t,own:1,txt:"Rechazaste la invitación de "+a+" a "+q+gn+"."});
+      else l.push({id:id,t:i.t,txt:b+" rechazó la invitación de "+a+" a "+q+gn+"."})
+    }
   });
   return l.sort(function(x,y){return(y.act||0)-(x.act||0)||y.t-x.t})
 }
 function renderBadge(){
-  var b=document.getElementById("nbad"),seen=+lsg("grnt_seen_"+ME)||0,n=notifs().filter(function(x){return x.act||x.t>seen}).length;
+  var b=document.getElementById("nbad"),seen=+lsg("grnt_seen_"+ME)||0,n=notifs().filter(function(x){return x.act||(!x.own&&x.t>seen)}).length;
   b.hidden=!n;b.textContent=n>9?"9+":String(n)
 }
 function drawNotif(){

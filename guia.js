@@ -47,7 +47,7 @@
     { tab: "t-cards", s: "#filt", ic: "🔎", t: "El Filtro", p: "Aquí están **Atajos, Distancia, Organizador, Disciplina y Formato**. Parte cerrado para ahorrar espacio.", act: ["Ábrelo", function () { var d = $("filt"); if (d) d.open = !d.open; }] },
     { tab: "t-cal", s: "#view", ic: "📅", t: "Calendario del equipo", p: "Cada día con carrera muestra las **iniciales** de quién va. Un **?** significa «tal vez». Toca una inicial para ver la carrera." },
     { tab: "t-team", s: "#mchips", ic: "👥", t: "Tu equipo", p: "Toca a un compañero y verás **sus carreras ordenadas por estrellas**. Así descubres dónde coinciden." },
-    { tab: "t-cards", s: "#b-not", ic: "🔔", t: "Notificaciones e invitaciones", p: "En la ficha, el botón **Invitar** junto a un compañero le envía una invitación. Él la ve aquí con **Aceptar / Rechazar** y el resto lee «Bruno aceptó competir en dupla con Diego»." },
+    { tab: "t-cards", s: "#b-not", ic: "🔔", t: "Notificaciones e invitaciones", p: function () { var me = (window.ME && window.mname) ? window.mname(window.ME) : "tú", o = me === "Bruno" ? "Diego" : "Bruno"; return "En la ficha, el botón **Invitar** junto a un compañero le envía una invitación. Quien la recibe la ve aquí con **Aceptar / Rechazar**. Después cada uno lee lo suyo: el que invitó, «" + o + " aceptó tu invitación…»; el invitado, «Aceptaste la invitación de " + me + "…»; y el resto, «" + o + " aceptó la invitación de " + me + " a competir en dupla…»."; } },
     { tab: "t-prof", s: "#discsel", ic: "🎨", t: "Tu perfil", p: "Elige **disciplinas**, **paleta**, **modo claro/oscuro** y estilo de tarjetas. Se guardan en tu cuenta y te siguen a otro teléfono. «Mostrar mi Super Randonneur» viene apagado." },
     { c: 1, tab: "t-cards", ic: "📲", t: "Instálala y mantenla al día", p: "**Android (Chrome):** menú ⋮ › Instalar aplicación. **iPhone (Safari):** Compartir › Agregar a inicio. Cuando haya una versión nueva verás una barra abajo: toca **Actualizar**." },
     { c: 1, ic: "🚴", t: "¡Listo, a pedalear!", p: "Repite este recorrido cuando quieras desde el botón **?** de arriba o en **Perfil › Ayuda**." }
@@ -107,7 +107,7 @@
     top.appendChild(ic); top.appendChild(pg); top.appendChild(sk); cd.appendChild(top);
     var bar = h("div", "tr-bar"), fill = h("i"); fill.style.width = (((i + 1) / STEPS.length) * 100) + "%"; bar.appendChild(fill); cd.appendChild(bar);
     var tt = h("h3", "tr-t", st.t); cd.appendChild(tt);
-    cd.appendChild(h("p", "tr-p", st.p));
+    cd.appendChild(h("p", "tr-p", typeof st.p === "function" ? st.p() : st.p));
     var next = h("button", "tr-next", i === STEPS.length - 1 ? "Terminar 🎉" : (i === 0 ? "Empezar" : "Siguiente")); next.type = "button";
     if (st.prac) practice(cd, next);
     if (st.act) { var ab = h("button", "tr-act", st.act[0]); ab.type = "button"; ab.onclick = function () { st.act[1](); setTimeout(function () { show2(); }, 60); }; cd.appendChild(ab); }
