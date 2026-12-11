@@ -59,7 +59,8 @@
 
 <section aria-labelledby="h-cal" id="calsec">
   <h2 class="sec" id="h-cal">Calendario</h2>
-  <div id="filt" class="sbx" style="margin-top:10px"><input id="q" type="search" placeholder="Buscar carrera, lugar, organizador o km…" aria-label="Buscar carrera" autocomplete="off" enterkeyhint="search"><button id="q-x" type="button" aria-label="Borrar búsqueda" hidden>✕</button></div><div id="filtold" hidden>
+  <details id="filt" class="dd2 fbig" style="margin-top:10px"><summary><span>Filtro</span><span id="filn" class="dn"></span></summary>
+  <div class="sbx" style="margin:0 0 10px"><input id="q" type="search" placeholder="Buscar carrera, lugar, organizador o km…" aria-label="Buscar carrera" autocomplete="off" enterkeyhint="search"><button id="q-x" type="button" aria-label="Borrar búsqueda" hidden>✕</button></div>
   <div class="bar" id="bar">
     <details id="pred" class="dd2"><summary><span>Atajos</span><span id="pren" class="dn"></span></summary><div class="seg" id="presets" style="margin-top:-2px">
       <button class="sb" id="p-all">Todas</button>
@@ -73,7 +74,7 @@
     <details id="biked" class="dd2"><summary><span>Disciplina</span><span id="siken" class="dn"></span></summary><div id="f-bike" class="sgrid" style="margin-top:-2px"></div></details>
     <details id="fmtd" class="dd2"><summary><span>Formato</span><span id="fmtn" class="dn"></span></summary><div id="f-fmt" class="sgrid" style="margin-top:-2px"></div><div class="hint" id="fmt-h"></div></details>
   </div>
-  </div>
+  </details>
   <div id="view"></div>
 </section>
 

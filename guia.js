@@ -18,7 +18,7 @@
       "**Perfil**: paleta, modo, tarjetas y disciplinas que quieres ver. «Mostrar mi Super Randonneur» es opcional.",
       "**Equipo**: toca a un compañero y ve sus carreras con su prioridad.",
       "**Notificaciones** 🔔: invitaciones a carreras y respuestas del equipo.",
-      "**Buscar**: una sola barra para encontrar carreras por nombre, lugar, organizador o km."
+      "**Filtro** desplegable con un buscador (nombre, lugar, organizador o km), Atajos, Distancia, Organizador, Disciplina y Formato."
     ] },
     { v: 1, f: "10 dic 2026", t: ["Primera versión instalable: calendario del equipo con asistencia en vivo, fichas de carrera y perfiles."] }
   ];
@@ -44,7 +44,7 @@
     { tab: "t-cards", s: ".bnav", ic: "🧭", t: "Tu menú de abajo", p: "Cinco pestañas: **Tarjetas**, **Calendario**, **Equipo**, **En común** y **Perfil**. Se esconde al bajar y vuelve al subir." },
     { tab: "t-cards", s: ".rc", ic: "🃏", t: "Cada carrera es una tarjeta", p: "Toca una para abrir su **ficha**: fecha, quiénes van y notas del equipo. Las de **gravel y ruta** salen más grandes." },
     { prac: 1, ic: "🎯", t: "Pruébalo aquí", p: "Esto es una **práctica** (SIMULADO, no se guarda). Marca **Voy** y ponle **4 estrellas** o más." },
-    { tab: "t-cards", s: "#filt", ic: "🔎", t: "Buscar", p: "Escribe parte del nombre, lugar u organizador, o los km (por ejemplo «400», «Valdivia» o «gravel»). Las tarjetas y el calendario se filtran al instante." },
+    { tab: "t-cards", s: "#filt", ic: "🔎", t: "El Filtro", p: "Dentro hay un **buscador** (nombre, lugar, organizador o km) y los filtros **Atajos, Distancia, Organizador, Disciplina y Formato**. Parte cerrado para ahorrar espacio.", act: ["Ábrelo", function () { var d = $("filt"); if (d) d.open = !d.open; }] },
     { tab: "t-cal", s: "#view", ic: "📅", t: "Calendario del equipo", p: "Cada día con carrera muestra las **iniciales** de quién va. Un **?** significa «tal vez». Toca una inicial para ver la carrera." },
     { tab: "t-team", s: "#mchips", ic: "👥", t: "Tu equipo", p: "Toca a un compañero y verás **sus carreras ordenadas por estrellas**. Así descubres dónde coinciden." },
     { tab: "t-cards", s: "#b-not", ic: "🔔", t: "Notificaciones e invitaciones", p: function () { var me = (window.ME && window.mname) ? window.mname(window.ME) : "tú", o = me === "Bruno" ? "Diego" : "Bruno"; return "En la ficha, el botón **Invitar** junto a un compañero le envía una invitación. Quien la recibe la ve aquí con **Aceptar / Rechazar**. Después cada uno lee lo suyo: el que invitó, «" + o + " aceptó tu invitación…»; el invitado, «Aceptaste la invitación de " + me + "…»; y el resto, «" + o + " aceptó la invitación de " + me + " a competir en dupla…»."; } },

@@ -360,8 +360,8 @@ function startDb(){
   }})
 }
 (function(){var q=document.getElementById("q"),x=document.getElementById("q-x");if(!q)return;var tm=0;
-  q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(function(){Q=nrm(q.value).trim();x.hidden=!q.value;render()},180)});
-  x.addEventListener("click",function(){q.value="";Q="";x.hidden=true;render();q.focus()})})();
+  q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(function(){Q=nrm(q.value).trim();x.hidden=!q.value;var fn=document.getElementById("filn");if(fn)fn.textContent=Q?"«"+q.value.trim()+"»":"";render()},180)});
+  x.addEventListener("click",function(){q.value="";Q="";x.hidden=true;var fn=document.getElementById("filn");if(fn)fn.textContent="";render();q.focus()})})();
 function render(){
   chips();syncBar();detail();
   ["cards","cal","team","common","prof"].forEach(function(t){document.getElementById("t-"+t).setAttribute("aria-selected",TAB===t||(t==="prof"&&TAB==="mine")?"true":"false")});
