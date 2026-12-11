@@ -348,19 +348,19 @@ function adoptProf(fc){
   else saveProf({})
 }
 function listen(db){
-  db.collection("asistencia").onSnapshot(function(s){ATT={};s.docs.forEach(function(d){ATT[d.id]=d.data()});later()},function(){DBST="err";picker()});
+  db.collection("asistencia").onSnapshot(function(s){ATT={};s.docs.forEach(function(d){ATT[d.id]=d.data()});if(window.grntSplashReady)window.grntSplashReady();later()},function(){DBST="err";picker()});
   db.collection("fichas").onSnapshot(function(s){FIC={};s.docs.forEach(function(d){FIC[d.id]=d.data()});if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))later()},function(){});
   db.collection("perfiles").onSnapshot(function(s){PRF={};s.docs.forEach(function(d){PRF[d.id]=d.data()});adoptSec();adoptProf(!!(s.metadata&&s.metadata.fromCache));if(TAB==="team"&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;later()},function(){});
   db.collection("invitaciones").onSnapshot(function(s){INV={};s.docs.forEach(function(d){INV[d.id]=d.data()});later()},function(){})
 }
 function startDb(){
   var B=window.GRNT_BACKEND,cfg=window.GRNT_FIREBASE;
-  if(!B||!cfg||!cfg.apiKey||/PEGAR/.test(cfg.apiKey)){DBST="off";picker();return}
+  if(!B||!cfg||!cfg.apiKey||/PEGAR/.test(cfg.apiKey)){DBST="off";picker();if(window.grntSplashReady)window.grntSplashReady();return}
   var tm=setTimeout(function(){if(DBST==="wait"){DBST="err";picker()}},15000);
   B.start(cfg,{onState:function(st,info){
     clearTimeout(tm);closeGis();
     if(st==="in"){ME=info.key;DB=info.db;DBST="ok";listen(DB);render();return}
-    DB=null;ME=null;DBST=st;AINF=info||{};picker();render()
+    DB=null;ME=null;DBST=st;AINF=info||{};picker();render();if(window.grntSplashReady)window.grntSplashReady()
   }})
 }
 (function(){var q=document.getElementById("q"),x=document.getElementById("q-x");if(!q)return;var tm=0;

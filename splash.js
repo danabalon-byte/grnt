@@ -11,7 +11,9 @@
     var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches);
     d.className += ' spl' + (dark ? ' spl-d' : '');
   } catch (e) { return; }
-  var t0 = Date.now(), done = false;
+  /* Tiempos: la animación dura 2,0 s. Se cierra cuando pasaron al menos 2 s Y la app ya tiene respuesta de sus datos
+     (grntSplashReady, que llama app.js); como tope máximo se cierra a los 3 s aunque la red esté lenta. */
+  var MIN = 2000, MAX = 3000, t0 = Date.now(), done = false, listo = false;
   function quitar() {
     if (done) return; done = true;
     var s = document.getElementById('spl');
@@ -21,7 +23,9 @@
       d.className = d.className.replace(/\s*\bspl(-d)?\b/g, '');
     }, 400);
   }
-  function listo() { setTimeout(quitar, Math.max(0, 2300 - (Date.now() - t0))); }
-  if (document.readyState === 'complete') listo(); else window.addEventListener('load', listo);
-  setTimeout(quitar, 8000); /* seguro: nunca queda tapando la app */
+  window.grntSplashReady = function () {
+    if (listo) return; listo = true;
+    setTimeout(quitar, Math.max(0, MIN - (Date.now() - t0)));
+  };
+  setTimeout(quitar, MAX); /* tope: nunca queda tapando la app */
 })();
