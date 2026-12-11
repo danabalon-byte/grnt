@@ -277,8 +277,8 @@ span.star{padding:0 1px;font-size:18px;cursor:default}
 
 .mr .grp{margin-left:auto}
 .inv1{margin-left:auto}
-.calw{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start}
-.calg{font-size:13px;color:var(--mute)}
+.calw{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.calg{text-decoration:none;display:inline-block}
 .calx{border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .bnav{transition:transform .25s ease}
 html.navh .bnav{transform:translateY(105%)}

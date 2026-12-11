@@ -8,7 +8,7 @@
       "**Recorrido interactivo** para aprender GRNT paso a paso. Está en el botón **?** de arriba y en Perfil > Ayuda.",
       "**Aviso de versión nueva**: cuando GRNT se actualice verás una barra abajo con el botón **Actualizar**.",
       "En «Quiénes van» hay un botón **Invitar** junto a cada integrante (**dupla** si la carrera es de duplas).",
-      "**Agregar al calendario** descarga un archivo que abre tu app de calendario (también queda el enlace a Google Calendar).",
+      "**Agregar al calendario**: en Android abre directo tu calendario con la carrera ya cargada (solo pulsas Guardar); también hay un botón para **Google Calendar**. Sin descargar nada.",
       "El menú de abajo se esconde al bajar y vuelve al subir.",
       "Si falla «Entrar con Google», la app muestra un código de error para poder arreglarlo."
     ] },

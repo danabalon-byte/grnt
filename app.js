@@ -35,9 +35,21 @@ function icsFile(e){
   var p2=function(n){return String(n).padStart(2,"0")},s0=e.iso.replace(/-/g,""),n=new Date(e.y,e.m-1,(e.fin||e.d)+1),en=""+n.getFullYear()+p2(n.getMonth()+1)+p2(n.getDate()),st=new Date(),ds=""+st.getUTCFullYear()+p2(st.getUTCMonth()+1)+p2(st.getUTCDate())+"T"+p2(st.getUTCHours())+p2(st.getUTCMinutes())+p2(st.getUTCSeconds())+"Z";
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//GRNT//Calendario//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+s0+"-"+gk(e)+"@grnt","DTSTAMP:"+ds,"DTSTART;VALUE=DATE:"+s0,"DTEND;VALUE=DATE:"+en,"SUMMARY:"+icsEsc(ttl(e)),"DESCRIPTION:"+icsEsc(e.note||"Horario de partida e inscripción por confirmar."),"END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n"
 }
-function addCal(e){
+function icsDown(e){
   var b=new Blob([icsFile(e)],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
   a.href=u;a.download="grnt-"+e.iso+".ics";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},4000)
+}
+function addCal(e){
+  /* Android: abre directo la pantalla «nuevo evento» del calendario del teléfono con todo cargado (sin descargar nada). Otros equipos: archivo .ics. */
+  if(/Android/i.test(navigator.userAgent)){
+    var b0=Date.UTC(e.y,e.m-1,e.d),b1=Date.UTC(e.y,e.m-1,(e.fin||e.d)+1),q=encodeURIComponent,gone=false,onv=function(){if(document.hidden)gone=true};
+    document.addEventListener("visibilitychange",onv);
+    var it="intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;S.title="+q(ttl(e))+";S.description="+q(e.note||"Horario de partida e inscripción por confirmar.")+";l.beginTime="+b0+";l.endTime="+b1+";B.allDay=true;end";
+    location.href=it;
+    setTimeout(function(){document.removeEventListener("visibilitychange",onv);if(!gone&&!document.hidden)icsDown(e)},1800);
+    return
+  }
+  icsDown(e)
 }
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-cal]");if(!t)return;ev.preventDefault();ev.stopPropagation();var id=t.getAttribute("data-cal"),e=E.filter(function(x){return String(x.id)===id})[0];if(e)addCal(e)},true);
 function dtags(e){var t=tags(e).filter(function(x){return DISC.indexOf(x)>=0});if(t.some(function(x){return x==="XCM"||x==="XCO"||x==="DH"||x==="Enduro"}))t=t.filter(function(x){return x!=="MTB"});return t}
@@ -96,7 +108,7 @@ function detail(){
   var d=document.getElementById("detail");d.innerHTML="";var ov=document.getElementById("ov");ov.hidden=!OPEN;
   var e=E.filter(function(x){return x.id===SEL})[0];if(!e||!OPEN)return;
   var o=same(e),w=o.length?'<div class="warn">Mismo día: '+o.map(function(x){return x.nm?x.nm+" ("+x.lb+")":x.km+" km ("+CL[x.c].t+")"}).join(", ")+(o.some(function(x){return gk(x)===gk(e)})?". Mismo evento, elige una.":".")+'</div>':"";
-  var x=el("div","det",'<div class="dtop"><div><div class="t">'+(BREV[e.c]?"Brevet "+kmT(e)+" · "+CL[e.c].n:nmE(e)+" · "+kmT(e))+' · '+fmt(e)+'</div><div class="s">'+nmE(e)+' · '+plc(e)+' · '+when(e)+'</div>'+'<div class="s" style="margin-top:6px">'+(e.nm?'Fuente: ':'Organiza: ')+CL[e.c].n+(tags(e).length?(e.nm?' · Disciplina: ':' · Tipo: ')+tags(e).join(", ")+(e.nm?'':' (por verificar)'):'')+'</div>'+(e.who?'<div class="s" style="margin-top:6px"><b>Asiste: '+e.who+'</b></div>':"")+(e.note?'<div class="s" style="margin-top:6px;max-width:56ch">'+e.note+'</div>':"")+w+'</div><span class="calw"><button class="btn" data-cal="'+e.id+'">Agregar al calendario</button><a class="calg" target="_blank" rel="noopener" href="'+gcal(e)+'">o en Google Calendar (web)</a></span></div>');
+  var x=el("div","det",'<div class="dtop"><div><div class="t">'+(BREV[e.c]?"Brevet "+kmT(e)+" · "+CL[e.c].n:nmE(e)+" · "+kmT(e))+' · '+fmt(e)+'</div><div class="s">'+nmE(e)+' · '+plc(e)+' · '+when(e)+'</div>'+'<div class="s" style="margin-top:6px">'+(e.nm?'Fuente: ':'Organiza: ')+CL[e.c].n+(tags(e).length?(e.nm?' · Disciplina: ':' · Tipo: ')+tags(e).join(", ")+(e.nm?'':' (por verificar)'):'')+'</div>'+(e.who?'<div class="s" style="margin-top:6px"><b>Asiste: '+e.who+'</b></div>':"")+(e.note?'<div class="s" style="margin-top:6px;max-width:56ch">'+e.note+'</div>':"")+w+'</div><span class="calw"><button class="btn" data-cal="'+e.id+'">📅 Calendario del teléfono</button><a class="btn calg" target="_blank" rel="noopener" href="'+gcal(e)+'">Google Calendar</a></span></div>');
   x.appendChild(teamBlock(e));
   if(e.km===600)x.style.borderLeftColor="var(--m600)";else x.style.borderLeftColor=e.km===200?"var(--d200)":e.km===300?"var(--d300)":e.km===400?"var(--d400)":"var(--d250)";
   d.appendChild(x)
