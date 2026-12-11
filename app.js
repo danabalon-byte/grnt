@@ -54,7 +54,11 @@ function addCal(e){
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-cal]");if(!t)return;ev.preventDefault();ev.stopPropagation();var id=t.getAttribute("data-cal"),e=E.filter(function(x){return String(x.id)===id})[0];if(e)addCal(e)},true);
 function dtags(e){var t=tags(e).filter(function(x){return DISC.indexOf(x)>=0});if(t.some(function(x){return x==="XCM"||x==="XCO"||x==="DH"||x==="Enduro"}))t=t.filter(function(x){return x!=="MTB"});return t}
 function pdok(e){if(AJ.disc===null)return true;var t=dtags(e);return !t.length||t.some(function(x){return AJ.disc.indexOf(x)>=0})}
-function vis(e){return F.km[e.km]&&F.club[e.c]&&tpok(e)&&pdok(e)}
+var Q="";
+function nrm(s){return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function qtxt(e){return e._q||(e._q=nrm([nmE(e),ttl(e),CL[e.c].n,CL[e.c].s,plc(e),e.note||"",e.lb||"",tags(e).join(" "),e.km?e.km+" km":"",fmt(e),MES[e.m-1]].join(" ")))}
+function qok(e){if(!Q)return true;var t=qtxt(e);return Q.split(/\s+/).every(function(w){return t.indexOf(w)>=0})}
+function vis(e){return qok(e)&&F.km[e.km]&&F.club[e.c]&&tpok(e)&&pdok(e)}
 function same(e){return E.filter(function(x){return x.iso===e.iso&&x.id!==e.id})}
 function el(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x}
 
@@ -233,7 +237,7 @@ function openRace(g){SEL=g.e.id;OPEN=1;render()}
 function cards(){
   var v=document.getElementById("view");v.innerHTML="";
   var gs=groups().filter(function(g){return g.evs.some(vis)});
-  if(!gs.length){v.appendChild(el("div","empty","Ninguna carrera con estos filtros."));return}
+  if(!gs.length){v.appendChild(el("div","empty",(Q?"Ninguna carrera coincide con «"+document.getElementById("q").value.trim()+"». Prueba con otra palabra o borra la búsqueda.":"Ninguna carrera con estos filtros.")));return}
   var items=[],bigDone=0;
   gs.forEach(function(g){
     var mx=Math.max.apply(null,g.evs.map(function(x){return x.km})),col=isGB(g.e)?"var(--gb)":mx===600?"var(--m600)":mx===400?"var(--d400)":mx===300?"var(--d300)":mx===200?"var(--d200)":"var(--d250)";
@@ -355,6 +359,9 @@ function startDb(){
     DB=null;ME=null;DBST=st;AINF=info||{};picker();render()
   }})
 }
+(function(){var q=document.getElementById("q"),x=document.getElementById("q-x");if(!q)return;var tm=0;
+  q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(function(){Q=nrm(q.value).trim();x.hidden=!q.value;render()},180)});
+  x.addEventListener("click",function(){q.value="";Q="";x.hidden=true;render();q.focus()})})();
 function render(){
   chips();syncBar();detail();
   ["cards","cal","team","common","prof"].forEach(function(t){document.getElementById("t-"+t).setAttribute("aria-selected",TAB===t||(t==="prof"&&TAB==="mine")?"true":"false")});
