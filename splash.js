@@ -1,12 +1,12 @@
-/* Pantalla de carga con el logotipo animado. Solo se muestra si el navegador tiene la marca grnt_splash=1
-   (se activa abriendo la app con ?splash=1 y se quita con ?splash=0). Nunca dentro de Camino (?embed=1). */
+/* Pantalla de carga con el logotipo animado. Activa por defecto para todos; se desactiva con la marca grnt_splash=0
+   (Perfil → Apariencia → «Simple», o abriendo con ?splash=0; ?splash=1 la reactiva). Nunca dentro de Camino (?embed=1). */
 (function () {
   var d = document.documentElement, q = location.search, ls;
   try { ls = window.localStorage; } catch (e) { return; }
   try {
     if (/[?&]splash=1(&|$)/.test(q)) ls.setItem('grnt_splash', '1');
-    if (/[?&]splash=0(&|$)/.test(q)) ls.removeItem('grnt_splash');
-    if (ls.getItem('grnt_splash') !== '1' || /[?&]embed=1(&|$)/.test(q)) return;
+    if (/[?&]splash=0(&|$)/.test(q)) ls.setItem('grnt_splash', '0');
+    if (ls.getItem('grnt_splash') === '0' || /[?&]embed=1(&|$)/.test(q)) return;
     var t = ls.getItem('grnt_theme');
     var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches);
     d.className += ' spl' + (dark ? ' spl-d' : '');
