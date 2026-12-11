@@ -412,6 +412,7 @@ function ajDraw(){
   grp("modesel",[["","Automático"],["light","Claro"],["dark","Oscuro"]],function(v){return v===AJ.modo},function(v){ajSet("modo",v)},1);
   grp("laysel",[["masonry","Masonry"],["bento","Bento"]],function(v){return v===AJ.lay},function(v){ajSet("lay",v)},1);
   grp("discsel",DISC.map(function(d){return[d,d]}),function(d){return AJ.disc===null||AJ.disc.indexOf(d)>=0},function(d){var cur=AJ.disc===null?DISC.slice():AJ.disc.slice(),i=cur.indexOf(d);if(i>=0)cur.splice(i,1);else cur.push(d);ajSet("disc",cur.length===DISC.length?null:cur)});
+  var ds=document.getElementById("discsel");if(ds){ds.className="lng";[].forEach.call(ds.children,function(b){b.className="lb"})}
   var dv=document.getElementById("discv");if(dv){var on=AJ.disc===null?DISC:AJ.disc;dv.textContent=on.length===DISC.length?"Todas":on.length?on.join(", "):"Ninguna"}
   var dh=document.getElementById("disch");if(dh){document.getElementById("discbox").hidden=!DISCO;dh.setAttribute("aria-expanded",DISCO?"true":"false");document.getElementById("discar").textContent=DISCO?"⌃":"⌄";dh.onclick=function(){DISCO=!DISCO;ajDraw()}}
   var sw=document.getElementById("srsel");if(sw){sw.innerHTML="";var b=el("button","sw"+(AJ.sr?" on":""));b.type="button";b.setAttribute("role","switch");b.setAttribute("aria-checked",AJ.sr?"true":"false");b.setAttribute("aria-label","Mostrar mi Super Randonneur y «Tu 600»");b.onclick=function(){ajSet("sr",!AJ.sr)};sw.appendChild(b)}
@@ -553,13 +554,13 @@ function drawSecEdit(){
     lst.appendChild(r)
   }
   function chips(key,opts,cls){
-    return function(){var box=el("div",cls||"se-ch");opts.forEach(function(o){var v=o[0],b=el("button","se-c");b.type="button";b.textContent=o[1];b.setAttribute("aria-pressed",s[key].indexOf(v)>=0?"true":"false");
+    return function(){var box=el("div",cls||"se-ch");opts.forEach(function(o){var v=o[0],b=el("button",cls==="lng"?"lb":"se-c");b.type="button";b.textContent=o[1];b.setAttribute("aria-pressed",s[key].indexOf(v)>=0?"true":"false");
       b.onclick=function(){secMut(function(){var a=SECS[SECI][key],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)})};box.appendChild(b)});return box}
   }
   function segOf(key,opts){
     return function(){var box=el("div","se-seg2");opts.forEach(function(o){var v=o[0],b=el("button",s[key]===v?"on":"");b.type="button";b.textContent=o[1];b.onclick=function(){secMut(function(){SECS[SECI][key]=v})};box.appendChild(b)});return box}
   }
-  rowOf("d","Disciplina",chips("d",DISC.map(function(d){return[d,d]})));
+  rowOf("d","Disciplina",chips("d",DISC.map(function(d){return[d,d]}),"lng"));
   rowOf("k","Distancia",chips("k",kms().filter(function(k){return k>0}).map(function(k){return[k,String(k)]})));
   rowOf("m","Mes",chips("m",MES.map(function(m,i){return[i+1,m.slice(0,3)]}),"se-mg"));
   var more=el("button","se-more");more.type="button";more.setAttribute("aria-expanded",SECMORE?"true":"false");
