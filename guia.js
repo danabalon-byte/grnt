@@ -2,8 +2,11 @@
    Todo se guarda solo en este dispositivo (localStorage). No escribe nada en la base de datos. */
 (function () {
   "use strict";
-  var APP_VER = 4;
+  var APP_VER = 5;
   var NEWS = [
+    { v: 5, f: "11 dic 2026", t: [
+      "**Mis secciones, rediseñado**: filas desplegables, vista previa con el número de carreras y las condiciones activas como píldoras que se quitan con ✕. Objetivo, organizador y formato están en «Más criterios»."
+    ] },
     { v: 4, f: "10 dic 2026", t: [
       "**Mis secciones**: en Tarjetas ahora ves hasta 3 secciones tuyas. Tú les pones nombre y eliges disciplina, distancia, mes, objetivo, organizador y formato en **Perfil > Mis secciones**.",
       "Un **buscador** dentro de **Filtro** para encontrar carreras por nombre, lugar, organizador o distancia."
