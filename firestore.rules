@@ -20,7 +20,7 @@ service cloud.firestore {
     match /asistencia/{id} {
       allow read: if isMember();
       allow create, update: if isMember()
-        && request.resource.data.keys().hasOnly(['g', 'm', 'st', 'km', 't'])
+        && request.resource.data.keys().hasOnly(['g', 'm', 'st', 'km', 't', 's'])
         && request.resource.data.keys().hasAll(['g', 'm', 'st', 'km', 't'])
         && request.resource.data.m == myKey()
         && request.resource.data.g is string
@@ -29,7 +29,8 @@ service cloud.firestore {
         && request.resource.data.st in ['voy', 'tal', 'no']
         && ((request.resource.data.km is number && request.resource.data.km >= 0 && request.resource.data.km <= 1000)
             || (request.resource.data.km is string && request.resource.data.km.size() <= 20))
-        && request.resource.data.t is number;
+        && request.resource.data.t is number
+        && (!('s' in request.resource.data) || (request.resource.data.s is number && request.resource.data.s >= 1 && request.resource.data.s <= 5));
       allow delete: if isMember() && resource.data.m == myKey();
     }
 
@@ -50,12 +51,46 @@ service cloud.firestore {
     match /perfiles/{k} {
       allow read: if isMember();
       allow create, update: if isMember() && k == myKey()
-        && request.resource.data.keys().hasOnly(['obj', 'bici', 'nota', 't'])
+        && request.resource.data.keys().hasOnly(['obj', 'bici', 'nota', 't', 'pal', 'modo', 'lay', 'dall', 'disc', 'sr'])
         && request.resource.data.t is number
+        && (!('pal' in request.resource.data) || request.resource.data.pal in ['', '1', '3'])
+        && (!('modo' in request.resource.data) || request.resource.data.modo in ['', 'light', 'dark'])
+        && (!('lay' in request.resource.data) || request.resource.data.lay in ['masonry', 'bento'])
+        && (!('dall' in request.resource.data) || request.resource.data.dall is bool)
+        && (!('sr' in request.resource.data) || request.resource.data.sr is bool)
+        && (!('disc' in request.resource.data) || (request.resource.data.disc is list && request.resource.data.disc.size() <= 10))
         && okStr(request.resource.data, 'obj', 400)
         && okStr(request.resource.data, 'bici', 400)
         && okStr(request.resource.data, 'nota', 400);
       allow delete: if false;
+    }
+
+    // Invitaciones a carreras: id = carrera__quien-invita__invitado. Las ven los miembros.
+    // Crea quien invita (estado pend). Solo el invitado la acepta o rechaza; quien invita puede reenviarla o retirarla.
+    match /invitaciones/{id} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['g', 'f', 'to', 'st', 't', 'du'])
+        && request.resource.data.keys().hasAll(['g', 'f', 'to', 'st', 't'])
+        && request.resource.data.f == myKey()
+        && request.resource.data.to in ['gerardo', 'bruno', 'gabriel', 'diego']
+        && request.resource.data.to != request.resource.data.f
+        && request.resource.data.g is string && request.resource.data.g.size() > 0 && request.resource.data.g.size() <= 120
+        && request.resource.data.st == 'pend'
+        && request.resource.data.t is number
+        && (!('du' in request.resource.data) || request.resource.data.du is bool)
+        && id == request.resource.data.g + '__' + request.resource.data.f + '__' + request.resource.data.to;
+      allow update: if isMember()
+        && request.resource.data.keys().hasOnly(['g', 'f', 'to', 'st', 't', 'du'])
+        && request.resource.data.keys().hasAll(['g', 'f', 'to', 'st', 't'])
+        && request.resource.data.g == resource.data.g
+        && request.resource.data.f == resource.data.f
+        && request.resource.data.to == resource.data.to
+        && request.resource.data.t is number
+        && (!('du' in request.resource.data) || request.resource.data.du is bool)
+        && ((resource.data.to == myKey() && request.resource.data.st in ['ok', 'no'])
+            || (resource.data.f == myKey() && request.resource.data.st == 'pend'));
+      allow delete: if isMember() && resource.data.f == myKey();
     }
 
     // Todo lo demás, cerrado.

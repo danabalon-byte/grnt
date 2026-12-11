@@ -10,6 +10,10 @@ var E=[["2026-12-12",400,"SCL"],["2026-12-28",600,"VLD"],["2027-01-15",400,"SCL"
 var MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 var DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 var F={km:{},club:{},bike:{},fmt:{}};
+var DISC=["Ruta","Gravel","MTB","XCM","XCO","DH","Enduro","Ciclocross"],AJ={pal:"",modo:"",lay:"masonry",disc:null,sr:false};
+function lsg(k){try{return localStorage.getItem(k)}catch(x){return null}}
+function lss(k,v){try{if(v==null||v==="")localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){}}
+(function(){var p=lsg("grnt_pal");AJ.pal=p==="1"||p==="3"?p:"";var m=lsg("grnt_theme");AJ.modo=m==="light"||m==="dark"?m:"";AJ.lay=lsg("grnt_lay")==="bento"?"bento":"masonry";var d=lsg("grnt_disc");if(d){try{var a=JSON.parse(d);if(Array.isArray(a))AJ.disc=a.filter(function(x){return DISC.indexOf(x)>=0})}catch(x){}}AJ.sr=lsg("grnt_sr")==="1"})();
 function tags(e){return e.tg||CL[e.c].tp||[]}
 function nmE(e){return e.nm||CL[e.c].n}
 function plc(e){return e.pl||CL[e.c].z}
@@ -26,7 +30,9 @@ function ttl(e){return BREV[e.c]?"Brevet "+kmT(e)+" · "+CL[e.c].n:nmE(e)+" · "
 function fmt(e){return DIA[e.dt.getDay()]+" "+e.d+(e.fin?" al "+DIA[new Date(e.y,e.m-1,e.fin).getDay()]+" "+e.fin:"")+" de "+MES[e.m-1]+" de "+e.y+(e.ten?" (fecha tentativa)":"")}
 function gcal(e){var s=e.iso.replace(/-/g,""),n=new Date(e.y,e.m-1,(e.fin||e.d)+1),en=""+n.getFullYear()+String(n.getMonth()+1).padStart(2,"0")+String(n.getDate()).padStart(2,"0");
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(ttl(e))+"&dates="+s+"/"+en+"&details="+encodeURIComponent(ttl(e)+". "+(e.note||"Horario de partida e inscripción por confirmar."))}
-function vis(e){return F.km[e.km]&&F.club[e.c]&&tpok(e)}
+function dtags(e){var t=tags(e).filter(function(x){return DISC.indexOf(x)>=0});if(t.some(function(x){return x==="XCM"||x==="XCO"||x==="DH"||x==="Enduro"}))t=t.filter(function(x){return x!=="MTB"});return t}
+function pdok(e){if(AJ.disc===null)return true;var t=dtags(e);return !t.length||t.some(function(x){return AJ.disc.indexOf(x)>=0})}
+function vis(e){return F.km[e.km]&&F.club[e.c]&&tpok(e)&&pdok(e)}
 function same(e){return E.filter(function(x){return x.iso===e.iso&&x.id!==e.id})}
 function el(t,c,h){var x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x}
 
@@ -106,10 +112,11 @@ function months(){
       var es=ev.filter(function(e){return e.d===d}).sort(function(a,b){return b.km-a.km});
       var c=el("div","day"+(es.length?" has":""),'<span class="n">'+d+'</span>');
       es.forEach(function(e){var p=el("button","pill p"+e.km+(isGB(e)?" gb":""),(e.km||e.pk||'?')+'<small>'+(e.nm?'':CL[e.c].t)+'</small>');p.setAttribute("aria-pressed",SEL===e.id?"true":"false");p.setAttribute("aria-label",ttl(e)+", "+fmt(e));p.onclick=function(){SEL=e.id;OPEN=1;render()};c.appendChild(p)});
+      var mc=dayChips(y,m,d);if(mc)c.appendChild(mc);
       gr.appendChild(c)}
-    box.appendChild(gr);g.appendChild(box)}
+    box.appendChild(gr);box.appendChild(monthAct(y,m));g.appendChild(box)}
   v.appendChild(g);
-  v.appendChild(el("div","leg",'<span><i style="background:var(--m600)"></i>600 km</span><span><i style="background:var(--d400)"></i>400 km</span><span><i style="background:var(--d250)"></i>otras distancias (16 a 120 y 250 km) y pruebas del calendario Stay Ride (disciplina en la etiqueta)</span><span><i style="background:var(--d300)"></i>300 km</span><span><i style="background:var(--d200)"></i>200 km</span><span>SR Calendario Chile 2027 (Stay Ride) · SCL Santiago · VLD Valdivia · ÑUB Ñuble · GB Giro Biciados · BKM BikingMan · ILO Iloca · LÉT L’Étape · DBS Desafío Bci Subaru · VUE Desafío Chile by La Vuelta · FFL Fireflies</span><span><i style="background:transparent;border:2px dashed var(--gb)"></i>Giro Biciados</span>'))
+  v.appendChild(el("div","leg",'<span><i style="background:var(--m600)"></i>600 km</span><span><i style="background:var(--d400)"></i>400 km</span><span><i style="background:var(--d250)"></i>otras distancias (16 a 120 y 250 km) y pruebas del calendario Stay Ride (disciplina en la etiqueta)</span><span><i style="background:var(--d300)"></i>300 km</span><span><i style="background:var(--d200)"></i>200 km</span><span>SR Calendario Chile 2027 (Stay Ride) · SCL Santiago · VLD Valdivia · ÑUB Ñuble · GB Giro Biciados · BKM BikingMan · ILO Iloca · LÉT L’Étape · DBS Desafío Bci Subaru · VUE Desafío Chile by La Vuelta · FFL Fireflies</span><span><i style="background:transparent;border:2px dashed var(--gb)"></i>Giro Biciados</span><span>Las etiquetas de color con las iniciales son las carreras que marcó cada integrante («?» = tal vez).</span>'))
 }
 function list(){
   var v=document.getElementById("view");v.innerHTML="";
@@ -144,7 +151,7 @@ function undated(){
 function addUnd(){var v=document.getElementById("view"),u=undated();if(u)v.appendChild(u)}
 
 /* ===== Capa de equipo (datos compartidos en db) ===== */
-var MEM=[{k:"gerardo",n:"Gerardo",s:"Ger"},{k:"bruno",n:"Bruno",s:"Bru"},{k:"gabriel",n:"Gabriel",s:"Gab"},{k:"diego",n:"Diego",s:"Die"}];
+var MEM=[{k:"gerardo",n:"Gerardo",s:"Ger",c:"#12755D"},{k:"bruno",n:"Bruno",s:"Bru",c:"#2459C4"},{k:"gabriel",n:"Gabriel",s:"Gab",c:"#B85F0B"},{k:"diego",n:"Diego",s:"Die",c:"#A62B7C"}];
 var ME=null,DB=null,DBST="wait",ATT={},FIC={},PRF={},ST={voy:"Voy",tal:"Tal vez",no:"No voy"},ONLY2=false;
 
 if(!MEM.some(function(m){return m.k===ME}))ME=null;
@@ -155,25 +162,35 @@ function groups(){var o={},l=[];E.forEach(function(e){var k=gk(e);if(!o[k]){o[k]
 function gname(g){return g.e.nm||CL[g.e.c].s}
 function gkms(g){return g.evs.map(function(x){return x.km?x.km+"K":(x.lb||"?")}).join(" / ")}
 function goers(e){var g=gk(e),h="";MEM.forEach(function(m){var a=att(g,m.k);if(a&&a.st==="voy")h+='<span class="ini">'+m.s+'</span>';else if(a&&a.st==="tal")h+='<span class="ini t">'+m.s+'?</span>'});return h?'<div class="cl">'+h+'</div>':""}
-function setAtt(g,st,km){
+function setAtt(g,st,km,sv){
   if(!DB||!ME)return;
   var id=g+"__"+ME,cur=att(g,ME);
-  if(cur&&cur.st===st&&!km){DB.doc("asistencia/"+id).delete().catch(function(){});return}
-  DB.doc("asistencia/"+id).set({g:g,m:ME,st:st,km:km!=null?km:(cur?cur.km||0:0),t:Date.now()}).catch(function(){DBST="err";picker()})
+  if(cur&&cur.st===st&&!km&&sv==null){DB.doc("asistencia/"+id).delete().catch(function(){});return}
+  var d={g:g,m:ME,st:st,km:km!=null?km:(cur?cur.km||0:0),t:Date.now()},ss=sv!=null?sv:(cur&&cur.s?cur.s:0);
+  if(ss>0)d.s=ss;
+  DB.doc("asistencia/"+id).set(d).catch(function(){DBST="err";picker()})
+}
+function setStars(g,n){var cur=att(g,ME);setAtt(g,cur?cur.st:"voy",null,cur&&cur.s===n?0:n)}
+function starTxt(n){return n>0?" "+"★".repeat(n):""}
+function starsEl(g,member,own){
+  var a=att(g,member),n=a&&a.s||0,w=el("span","stars"),can=own&&member===ME&&DB;
+  w.setAttribute("role","group");w.setAttribute("aria-label","Prioridad: "+n+" de 5 estrellas");
+  for(var i=1;i<=5;i++){(function(i){var b=el(can?"button":"span","star"+(i<=n?" on":""));b.textContent=i<=n?"★":"☆";if(can){b.setAttribute("aria-label",i+(i===1?" estrella":" estrellas"));b.setAttribute("aria-pressed",i<=n?"true":"false");b.onclick=function(ev){ev.stopPropagation();setStars(g,i)}}w.appendChild(b)})(i)}
+  return w
 }
 function stBtns(g,member,evs){
-  var w=el("span","grp"),mine=member===ME&&DB;
-  var a=att(g,member);
-  if(!mine){w.appendChild(el("span","sv",a?ST[a.st]+(a.km?" · "+kl(a.km):""):"Sin responder"));return w}
-  ["voy","tal","no"].forEach(function(s){var b=el("button","st "+s,ST[s]);b.setAttribute("aria-pressed",a&&a.st===s?"true":"false");b.onclick=function(){setAtt(g,s)};w.appendChild(b)});
-  if(evs.length>1){var sel=el("select","st");sel.setAttribute("aria-label","Meta");var o0=el("option","","Meta…");o0.value="0";sel.appendChild(o0);evs.forEach(function(x){var o=el("option","",x.km?x.km+"K":x.lb);o.value=x.km||x.lb;sel.appendChild(o)});sel.value=a&&a.km?String(a.km):"0";sel.onchange=function(){var kv=/^\d+$/.test(sel.value)?Number(sel.value):sel.value;if(a)setAtt(g,a.st,kv);else setAtt(g,"voy",kv)};w.appendChild(sel)}
-  return w
+  var w=el("span","stw"),row=el("span","grp"),mine=member===ME&&DB,a=att(g,member);
+  if(!mine){row.appendChild(el("span","sv",a?ST[a.st]+(a.km?" · "+kl(a.km):""):"Sin responder"));w.appendChild(row);if(a&&a.s)w.appendChild(starsEl(g,member,false));return w}
+  ["voy","tal","no"].forEach(function(s){var b=el("button","st "+s,ST[s]);b.setAttribute("aria-pressed",a&&a.st===s?"true":"false");b.onclick=function(){setAtt(g,s)};row.appendChild(b)});
+  if(evs.length>1){var sel=el("select","st");sel.setAttribute("aria-label","Meta");var o0=el("option","","Meta…");o0.value="0";sel.appendChild(o0);evs.forEach(function(x){var o=el("option","",x.km?x.km+"K":x.lb);o.value=x.km||x.lb;sel.appendChild(o)});sel.value=a&&a.km?String(a.km):"0";sel.onchange=function(){var kv=/^\d+$/.test(sel.value)?Number(sel.value):sel.value;if(a)setAtt(g,a.st,kv);else setAtt(g,"voy",kv)};row.appendChild(sel)}
+  w.appendChild(row);w.appendChild(starsEl(g,member,true));return w
 }
 function teamBlock(e){
   var g=gk(e),evs=E.filter(function(x){return gk(x)===g}),box=el("div","tb");
   box.appendChild(el("h4","","Quiénes van"));
   MEM.forEach(function(m){var r=el("div","mr");var b=el("b");b.textContent=m.n;r.appendChild(b);r.appendChild(stBtns(g,m.k,evs));box.appendChild(r)});
-  if(!ME)box.appendChild(el("div","hint","Entra con Google arriba (TEAM GRNT) para marcar tu asistencia."));
+  if(!ME)box.appendChild(el("div","hint","Entra con Google (botón superior) para marcar tu asistencia."));
+  if(DB&&ME)box.appendChild(inviteBlock(g,e));
   var f=FIC[g]||{};
   var fi=el("div","fi");
   [["precio","Valor / inscripción"],["lugar","Lugar de la carrera"],["nota","Notas del equipo"]].forEach(function(c){
@@ -184,7 +201,7 @@ function teamBlock(e){
   box.appendChild(sv);
   return box
 }
-function upcoming(){return groups().filter(function(g){return until(g.e)>=0})}
+function upcoming(){return groups().filter(function(g){return until(g.e)>=0&&g.evs.some(pdok)})}
 function raceHead(g){var h=el("div","h"),b=document.createElement("b");b.textContent=g.e.d+" "+MES[g.e.m-1].slice(0,3)+" "+g.e.y+" · "+gname(g);h.appendChild(b);var s=document.createElement("span");s.className="s";s.style.cssText="color:var(--mute);font-size:14px";s.textContent=DIA[g.e.dt.getDay()]+" · "+gkms(g)+" · "+when(g.e);h.appendChild(s);return h}
 function openRace(g){SEL=g.e.id;OPEN=1;render()}
 
@@ -202,7 +219,7 @@ function cards(){
     var k=el("div","dd");k.textContent=gkms(g)+" · "+plc(g.e);b.appendChild(k);
     var f=FIC[g.k];if(f&&f.precio){var pr=el("div","dd");pr.textContent="Valor: "+f.precio;b.appendChild(pr)}
     var gh=goers(g.e);var go=el("div","go");go.innerHTML=gh?gh.replace('<div class="cl">','').replace('</div>',''):"";
-    var me=ME&&att(g.k,ME);if(!gh)go.textContent="Nadie anotado todavía";else if(me){var sp=document.createElement("span");sp.textContent=" · Tú: "+ST[me.st];go.appendChild(sp)}
+    var me=ME&&att(g.k,ME);if(!gh)go.textContent="Nadie anotado todavía";else if(me){var sp=document.createElement("span");sp.textContent=" · Tú: "+ST[me.st]+starTxt(me.s);go.appendChild(sp)}
     b.appendChild(go);
     b.onclick=function(){SEL=g.e.id;OPEN=1;render()};items.push(b)});
   if(LAY==="bento"){NC=0;var bw=el("div","cards bento");items.forEach(function(b){bw.appendChild(b)});v.appendChild(bw);return}
@@ -214,7 +231,7 @@ var NC=0,LAY=(function(){try{return localStorage.getItem("grnt_lay")==="bento"?"
 window.addEventListener("resize",function(){if(TAB==="cards"&&LAY!=="bento"&&mcols()!==NC)render()});
 function mine(){
   var v=document.getElementById("view");v.innerHTML="";
-  if(!ME){v.appendChild(el("div","empty","Entra con Google arriba (TEAM GRNT) para ver tu agenda."));return}
+  if(!ME){v.appendChild(el("div","empty","Entra con Google (botón superior) para ver tu agenda."));return}
   var gs=upcoming(),yes=gs.filter(function(g){var a=att(g.k,ME);return a&&a.st!=="no"}),pend=gs.filter(function(g){return !att(g.k,ME)});
   v.appendChild(el("h3","mh","Mi agenda · "+mname(ME)));
   if(!yes.length)v.appendChild(el("div","empty","Aún no marcas ninguna carrera como «Voy» o «Tal vez»."));
@@ -242,35 +259,48 @@ function team(){
   var v=document.getElementById("view");v.innerHTML="";
   var g=el("div","tcs");
   MEM.forEach(function(m){
-    var c=el("div","tc"),h=el("h3");h.textContent=m.n;c.appendChild(h);
+    var c=el("div","tc"),h=el("h3");h.textContent=m.n;h.style.cursor="pointer";h.onclick=function(){openMember(m.k)};c.appendChild(h);
     var p=PRF[m.k]||{},own=m.k===ME&&DB;
     var voy=upcoming().filter(function(x){var a=att(x.k,m.k);return a&&a.st==="voy"});
     var n=el("div","s");n.style.cssText="color:var(--mute);font-size:14px";n.textContent=voy.length+" carrera"+(voy.length===1?"":"s")+" con «Voy»";c.appendChild(n);
-    if(voy.length){var u=document.createElement("ul");voy.forEach(function(x){var li=document.createElement("li");li.textContent=x.e.d+" "+MES[x.e.m-1].slice(0,3)+" · "+gname(x)+" "+(att(x.k,m.k).km?kl(att(x.k,m.k).km):gkms(x));u.appendChild(li)});c.appendChild(u)}
+    if(voy.length){var u=document.createElement("ul");voy.forEach(function(x){var li=document.createElement("li");li.textContent=x.e.d+" "+MES[x.e.m-1].slice(0,3)+" · "+gname(x)+" "+(att(x.k,m.k).km?kl(att(x.k,m.k).km):gkms(x))+starTxt(att(x.k,m.k).s);u.appendChild(li)});c.appendChild(u)}
     [["obj","Objetivo de temporada"],["bici","Bicicleta"],["nota","Notas"]].forEach(function(f){var l=el("label");l.style.cssText="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);font-weight:600";var t=document.createElement("span");t.textContent=f[1];var i=document.createElement(f[0]==="nota"?"textarea":"input");i.value=p[f[0]]||"";i.placeholder=own?"por completar":"—";i.disabled=!own;i.setAttribute("data-f",f[0]);l.appendChild(t);l.appendChild(i);c.appendChild(l)});
-    if(own){var s=el("button","sm","Guardar mi perfil");s.onclick=function(){var d={t:Date.now()};c.querySelectorAll("[data-f]").forEach(function(i){d[i.getAttribute("data-f")]=i.value.slice(0,400)});DB.doc("perfiles/"+m.k).set(d).then(function(){s.textContent="Guardado"}).catch(function(){s.textContent="No se pudo guardar"})};c.appendChild(s)}
+    if(own){var s=el("button","sm","Guardar mi perfil");s.onclick=function(){var x={};c.querySelectorAll("[data-f]").forEach(function(i){x[i.getAttribute("data-f")]=i.value.slice(0,400)});DB.doc("perfiles/"+m.k).set(profDoc(x)).then(function(){s.textContent="Guardado"}).catch(function(){s.textContent="No se pudo guardar"})};c.appendChild(s)}
     else c.appendChild(el("div","hint","Solo "+m.n+" edita su perfil."));
+    var vb=el("button","sm","Ver todas sus carreras");vb.onclick=function(){openMember(m.k)};c.appendChild(vb);
     g.appendChild(c)});
   v.appendChild(g)
 }
 function picker(){
-  var w=document.getElementById("who");w.innerHTML="";
-  var t=document.getElementById("dbmsg");
+  var ws=["who","who2"].map(function(i){var w=document.getElementById(i);if(w)w.innerHTML="";return w}).filter(Boolean);
+  var t=document.getElementById("dbmsg"),t2=document.getElementById("pf-h"),bi=document.getElementById("b-in"),msg;
+  bi.hidden=true;
+  function doIn(btn){btn.disabled=true;window.GRNT_BACKEND.signIn().catch(function(){btn.disabled=false;t.textContent="No se pudo iniciar sesión. Reintenta."})}
   if(DBST==="ok"&&ME){
     var m=MEM.filter(function(x){return x.k===ME})[0];
-    var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp);
-    var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so);
-    t.textContent="Conectado: lo que marques lo ven los otros tres al instante, también sin conexión (se sincroniza al volver)."
+    ws.forEach(function(w){var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp);var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so)});
+    msg="Conectado: lo que marques lo ven los otros tres al instante, también sin conexión (se sincroniza al volver)."
   }else{
-    if(DBST==="out"||DBST==="denied"||DBST==="err"){var si=el("button","chip","Entrar con Google");si.onclick=function(){si.disabled=true;window.GRNT_BACKEND.signIn().catch(function(){si.disabled=false;t.textContent="No se pudo iniciar sesión. Reintenta."})};w.appendChild(si)}
-    t.textContent=DBST==="wait"?"Conectando con los datos del equipo…":DBST==="out"?"Entra con tu cuenta de Google para marcar asistencia y editar fichas. El calendario se ve sin entrar.":DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue o entra con otra.":DBST==="off"?"Esta copia aún no tiene configurada la base de datos del equipo: puedes mirar el calendario, pero no guardar asistencia.":"No se pudo conectar con los datos del equipo. Revisa tu conexión."
+    if(DBST==="out"||DBST==="denied"||DBST==="err"){bi.hidden=false;bi.disabled=false;bi.onclick=function(){doIn(bi)};ws.forEach(function(w){var si=el("button","chip","Entrar con Google");si.onclick=function(){doIn(si)};w.appendChild(si)})}
+    msg=DBST==="wait"?"Conectando con los datos del equipo…":DBST==="out"?"Entra con tu cuenta de Google para marcar asistencia y editar fichas. El calendario se ve sin entrar.":DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue o entra con otra.":DBST==="off"?"Esta copia aún no tiene configurada la base de datos del equipo: puedes mirar el calendario, pero no guardar asistencia.":"No se pudo conectar con los datos del equipo. Revisa tu conexión."
   }
+  if(t)t.textContent=msg;
+  if(t2)t2.textContent=DBST==="ok"?"Tus ajustes se guardan en tu cuenta y te siguen a cualquier teléfono.":"Sin sesión: tus ajustes se guardan solo en este teléfono."
 }
 var _rt=null;function later(){clearTimeout(_rt);_rt=setTimeout(function(){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){later();return}render()},300)}
+var INV={},AJL=false,SHP=null,MBK=null;
+function adoptProf(fc){
+  if(AJL||!ME)return;var p=PRF[ME],has=p&&("sr" in p);
+  if(fc&&!has)return;
+  AJL=true;
+  if(has){AJ.pal=p.pal==="1"||p.pal==="3"?p.pal:"";AJ.modo=p.modo==="light"||p.modo==="dark"?p.modo:"";AJ.lay=p.lay==="bento"?"bento":"masonry";AJ.disc=(p.dall===false&&Array.isArray(p.disc))?p.disc.filter(function(x){return DISC.indexOf(x)>=0}):null;AJ.sr=!!p.sr;ajSaveLocal();ajApply()}
+  else saveProf({})
+}
 function listen(db){
   db.collection("asistencia").onSnapshot(function(s){ATT={};s.docs.forEach(function(d){ATT[d.id]=d.data()});later()},function(){DBST="err";picker()});
   db.collection("fichas").onSnapshot(function(s){FIC={};s.docs.forEach(function(d){FIC[d.id]=d.data()});if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))later()},function(){});
-  db.collection("perfiles").onSnapshot(function(s){PRF={};s.docs.forEach(function(d){PRF[d.id]=d.data()});if(TAB==="team"&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;later()},function(){})
+  db.collection("perfiles").onSnapshot(function(s){PRF={};s.docs.forEach(function(d){PRF[d.id]=d.data()});adoptProf(!!(s.metadata&&s.metadata.fromCache));if(TAB==="team"&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;later()},function(){});
+  db.collection("invitaciones").onSnapshot(function(s){INV={};s.docs.forEach(function(d){INV[d.id]=d.data()});later()},function(){})
 }
 function startDb(){
   var B=window.GRNT_BACKEND,cfg=window.GRNT_FIREBASE;
@@ -284,12 +314,18 @@ function startDb(){
 }
 function render(){
   chips();syncBar();detail();
-  ["cards","cal","mine","common","team"].forEach(function(t){document.getElementById("t-"+t).setAttribute("aria-selected",TAB===t)});
-  document.getElementById("bar").style.display=(TAB==="cal"||TAB==="cards")?"":"none";
-  if(TAB==="cal")months();else if(TAB==="cards")cards();if(TAB==="cal"||TAB==="cards")addUnd();else if(TAB==="mine")mine();else if(TAB==="common")common();else team();
+  ["cards","cal","team","common","prof"].forEach(function(t){document.getElementById("t-"+t).setAttribute("aria-selected",TAB===t||(t==="prof"&&TAB==="mine")?"true":"false")});
+  document.querySelectorAll("[data-v]").forEach(function(x){x.style.display=x.getAttribute("data-v")===TAB?"":"none"});
+  document.getElementById("calsec").style.display=TAB==="prof"?"none":"";
+  document.getElementById("pfsec").style.display=TAB==="prof"?"":"none";
+  var H={cards:"Tarjetas",cal:"Calendario",team:"Integrantes",common:"En común",mine:"Mi agenda"};document.getElementById("h-cal").textContent=H[TAB]||"";
+  document.getElementById("filt").style.display=(TAB==="cal"||TAB==="cards")?"":"none";
+  if(TAB==="cal")months();else if(TAB==="cards")cards();
+  if(TAB==="cal"||TAB==="cards")addUnd();else if(TAB==="mine")mine();else if(TAB==="common")common();else if(TAB==="team")team();
   document.getElementById("pren").textContent=PRE==="p-all"?"":PRE?document.getElementById(PRE).textContent:"Personalizado";
   ["p-all","p-600","p-n","p-n600","p-gb"].forEach(function(i){document.getElementById(i).setAttribute("aria-pressed",PRE===i?"true":"false")});
-  picker()
+  picker();renderObj();renderMchips();renderBadge();renderSheets();
+  if(TAB==="prof"){var mm=MEM.filter(function(x){return x.k===ME})[0];document.getElementById("pf-t").textContent="Perfil"+(mm?" · "+mm.n:"");drawGoals();ajDraw()}
 }
 document.getElementById("p-all").onclick=function(){setF(function(){return 1},function(){return 1},"p-all")};
 document.getElementById("p-600").onclick=function(){setF(function(k){return k===600},function(){return 1},"p-600")};
@@ -298,32 +334,146 @@ document.getElementById("p-gb").onclick=function(){setF(function(){return 1},fun
 document.getElementById("p-n600").onclick=function(){setF(function(k){return k===600},function(c){return c==="SCL"||c==="BKM"||c==="DBS"||c==="FFL"},"p-n600")};
 document.getElementById("mx").onclick=function(){OPEN=0;render()};
 document.getElementById("ov").onclick=function(ev){if(ev.target.id==="ov"){OPEN=0;render()}};
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&OPEN){OPEN=0;render()}});
-document.getElementById("t-cal").onclick=function(){TAB="cal";render()};
-["cards","mine","common","team"].forEach(function(t){document.getElementById("t-"+t).onclick=function(){TAB=t;render()}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if(SHP)closeSheet();else if(OPEN){OPEN=0;render()}}});
+["cards","cal","team","common","prof"].forEach(function(t){document.getElementById("t-"+t).onclick=function(){TAB=t;window.scrollTo(0,0);render()}});
+document.getElementById("b-agenda").onclick=function(){TAB="mine";window.scrollTo(0,0);render()};
+document.getElementById("b-not").onclick=function(){openSheet("nf")};
+document.getElementById("shx").onclick=closeSheet;
+document.getElementById("sh").onclick=function(ev){if(ev.target.id==="sh")closeSheet()};
 initBar();setF(function(){return 1},function(){return 1},"p-all");SEL=1;renderTop();startDb();
 
-/* Selector de paleta (por dispositivo; localStorage puede faltar) */
-(function(){
-  var OP=[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"]];
-  function get(){var v="";try{v=localStorage.getItem("grnt_pal")||""}catch(x){}return v==="1"||v==="3"?v:""}
-  function apply(v){if(v)document.documentElement.setAttribute("data-pal",v);else document.documentElement.removeAttribute("data-pal");draw(v)}
-  function draw(v){var w=document.getElementById("palsel");w.innerHTML="";OP.forEach(function(o){var b=el("button","chip",o[1]);b.setAttribute("aria-pressed",o[0]===v?"true":"false");b.onclick=function(){try{if(o[0])localStorage.setItem("grnt_pal",o[0]);else localStorage.removeItem("grnt_pal")}catch(x){}apply(o[0])};w.appendChild(b)})}
-  apply(get())
-})();
+/* ===== Perfil: ajustes personales (se guardan en el dispositivo y en perfiles/<yo>) ===== */
+function ajSaveLocal(){lss("grnt_pal",AJ.pal);lss("grnt_theme",AJ.modo);lss("grnt_lay",AJ.lay);lss("grnt_disc",AJ.disc===null?null:JSON.stringify(AJ.disc));lss("grnt_sr",AJ.sr?"1":null)}
+function profDoc(extra){var p=PRF[ME]||{},d={t:Date.now()};["obj","bici","nota"].forEach(function(f){if(typeof p[f]==="string")d[f]=p[f]});d.pal=AJ.pal;d.modo=AJ.modo;d.lay=AJ.lay;d.dall=AJ.disc===null;d.disc=AJ.disc||[];d.sr=!!AJ.sr;for(var k in extra)d[k]=extra[k];return d}
+function saveProf(extra){if(!DB||!ME)return;DB.doc("perfiles/"+ME).set(profDoc(extra)).catch(function(){})}
+function ajApply(){
+  var h=document.documentElement;
+  if(AJ.pal)h.setAttribute("data-pal",AJ.pal);else h.removeAttribute("data-pal");
+  if(AJ.modo)h.setAttribute("data-theme",AJ.modo);else h.removeAttribute("data-theme");
+  LAY=AJ.lay;
+  document.getElementById("srbox").style.display=AJ.sr?"":"none";document.getElementById("herowrap").style.display=AJ.sr?"":"none";
+  ajDraw();if(AJL||!ME)render()
+}
+function ajSet(k,v){AJ[k]=v;ajSaveLocal();saveProf({});ajApply();render()}
+function ajDraw(){
+  function grp(id,ops,on,fn){var w=document.getElementById(id);if(!w)return;w.innerHTML="";ops.forEach(function(o){var b=el("button","chip");b.textContent=o[1];b.setAttribute("aria-pressed",on(o[0])?"true":"false");b.onclick=function(){fn(o[0])};w.appendChild(b)})}
+  grp("palsel",[["","Actual"],["1","Verde y rosa"],["3","Gris y amarillo"]],function(v){return v===AJ.pal},function(v){ajSet("pal",v)});
+  grp("modesel",[["","Automático"],["light","Claro"],["dark","Oscuro"]],function(v){return v===AJ.modo},function(v){ajSet("modo",v)});
+  grp("laysel",[["masonry","Masonry"],["bento","Bento"]],function(v){return v===AJ.lay},function(v){ajSet("lay",v)});
+  grp("discsel",DISC.map(function(d){return[d,d]}),function(d){return AJ.disc===null||AJ.disc.indexOf(d)>=0},function(d){var cur=AJ.disc===null?DISC.slice():AJ.disc.slice(),i=cur.indexOf(d);if(i>=0)cur.splice(i,1);else cur.push(d);ajSet("disc",cur.length===DISC.length?null:cur)});
+  grp("srsel",[["1","Mostrar mi Super Randonneur y «Tu 600»"]],function(){return AJ.sr},function(){ajSet("sr",!AJ.sr)})
+}
 
-/* Modo claro / oscuro manual (por dispositivo) */
-(function(){
-  var OP=[["","Automático"],["light","Claro"],["dark","Oscuro"]];
-  function get(){var v="";try{v=localStorage.getItem("grnt_theme")||""}catch(x){}return v==="light"||v==="dark"?v:""}
-  function apply(v){if(v)document.documentElement.setAttribute("data-theme",v);else document.documentElement.removeAttribute("data-theme");draw(v)}
-  function draw(v){var w=document.getElementById("modesel");w.innerHTML="";OP.forEach(function(o){var b=el("button","chip",o[1]);b.setAttribute("aria-pressed",o[0]===v?"true":"false");b.onclick=function(){try{if(o[0])localStorage.setItem("grnt_theme",o[0]);else localStorage.removeItem("grnt_theme")}catch(x){}apply(o[0])};w.appendChild(b)})}
-  apply(get())
-})();
-(function(){
-  var OP=[["masonry","Masonry"],["bento","Bento"]];
-  function draw(){var w=document.getElementById("laysel");if(!w)return;w.innerHTML="";OP.forEach(function(o){var b=el("button","chip",o[1]);b.setAttribute("aria-pressed",o[0]===LAY?"true":"false");b.onclick=function(){LAY=o[0];try{localStorage.setItem("grnt_lay",LAY)}catch(x){}draw();render()};w.appendChild(b)})}
-  draw()
-})();
+/* ===== Objetivos, equipo, hojas y notificaciones ===== */
+function grp(k){return groups().filter(function(x){return x.k===k})[0]}
+function goalsOf(k){return groups().filter(function(g){var a=att(g.k,k);return until(g.e)>=0&&a&&a.st!=="no"}).map(function(g){return{g:g,a:att(g.k,k)}}).sort(function(x,y){return(y.a.s||0)-(x.a.s||0)||(x.g.iso<y.g.iso?-1:x.g.iso>y.g.iso?1:0)})}
+function goalRow(x,own){
+  var b=el("div","gl"),t=el("div","gt"),n=document.createElement("b");n.textContent=gname(x.g);
+  var sm=document.createElement("small");sm.textContent=x.g.e.d+" "+MES[x.g.e.m-1].slice(0,3)+" "+x.g.e.y+" · "+gkms(x.g)+" · "+when(x.g.e)+" · "+ST[x.a.st];
+  t.appendChild(n);t.appendChild(sm);b.appendChild(t);b.appendChild(starsEl(x.g.k,x.a.m,own));
+  var o=el("button","sm","Ver ficha");o.onclick=function(){closeSheet();openRace(x.g)};b.appendChild(o);return b
+}
+function renderObj(){
+  var b=document.getElementById("obj");b.innerHTML="";b.style.cssText="display:flex;flex-direction:column;align-items:stretch;gap:6px";
+  var h=document.createElement("b");h.textContent="Mis objetivos";b.appendChild(h);
+  if(!ME){b.appendChild(el("div","hint","Entra con Google para ver tus objetivos."));return}
+  var l=goalsOf(ME);
+  if(!l.length){b.appendChild(el("div","hint","Marca carreras con «Voy» y ponles estrellas (1 a 5) para armar tus objetivos."));return}
+  l.slice(0,5).forEach(function(x){b.appendChild(goalRow(x,false))});
+  if(l.length>5){var m=el("button","sm","Ver los "+l.length+" objetivos");m.onclick=function(){openMember(ME)};b.appendChild(m)}
+}
+function drawGoals(){
+  var w=document.getElementById("pf-goals");w.innerHTML="";
+  if(!ME){w.appendChild(el("div","hint","Entra con Google para ver y priorizar tus carreras."));return}
+  var l=goalsOf(ME);if(!l.length){w.appendChild(el("div","hint","Aún no tienes carreras marcadas. Marca «Voy» en una tarjeta y pon sus estrellas."));return}
+  l.forEach(function(x){w.appendChild(goalRow(x,true));w.lastChild.style.marginBottom="6px"})
+}
+function renderMchips(){
+  var w=document.getElementById("mchips");w.innerHTML="";
+  MEM.forEach(function(m){var n=goalsOf(m.k).length,b=el("button","chip");b.style.borderColor=m.c;var a=document.createElement("b");a.textContent=m.n;var sm=document.createElement("small");sm.textContent=n+(n===1?" carrera":" carreras");b.appendChild(a);b.appendChild(sm);b.onclick=function(){openMember(m.k)};w.appendChild(b)})
+}
+function openMember(k){MBK=k;openSheet("mb")}
+function drawMember(){
+  var w=document.getElementById("mb");w.innerHTML="";if(!MBK)return;
+  var h=el("h3");h.textContent=mname(MBK);w.appendChild(h);
+  var p=PRF[MBK]||{};
+  [["obj","Objetivo de temporada"],["bici","Bicicleta"]].forEach(function(f){if(p[f[0]]){var d=el("div","hint");d.textContent=f[1]+": "+p[f[0]];w.appendChild(d)}});
+  var l=goalsOf(MBK);w.appendChild(el("h4","",l.length?"Sus carreras, de mayor a menor prioridad":"Sin carreras marcadas por ahora"));
+  l.forEach(function(x){var r=goalRow(x,false);r.style.marginBottom="6px";w.appendChild(r)})
+}
+function openSheet(id){SHP=id;["nf","mb"].forEach(function(x){document.getElementById(x).hidden=x!==id});document.getElementById("sh").hidden=false;renderSheets();if(id==="nf"){lss("grnt_seen_"+ME,String(Date.now()));renderBadge()}}
+function closeSheet(){SHP=null;document.getElementById("sh").hidden=true}
+function renderSheets(){if(SHP==="mb")drawMember();else if(SHP==="nf")drawNotif()}
+function invId(g,f,t){return g+"__"+f+"__"+t}
+function notifs(){
+  var l=[];if(!ME)return l;
+  Object.keys(INV).forEach(function(id){
+    var i=INV[id],g=grp(i.g);if(!g||until(g.e)<0)return;var gn=gname(g),a=mname(i.f),b=mname(i.to);
+    if(i.to===ME&&i.st==="pend")l.push({id:id,i:i,t:i.t,act:1,txt:a+" te invita "+(i.du?"a competir en dupla en ":"a correr ")+gn+"."});
+    else if(i.st==="ok"&&i.f!==ME&&i.to!==ME)l.push({id:id,t:i.t,txt:b+" aceptó "+(i.du?"competir en dupla con "+a+" en ":"correr con "+a+" ")+gn+"."});
+    else if(i.st==="ok"&&i.f===ME)l.push({id:id,t:i.t,txt:b+" aceptó tu invitación a "+gn+"."});
+    else if(i.st==="no"&&i.f===ME)l.push({id:id,t:i.t,txt:b+" rechazó tu invitación a "+gn+"."});
+    else if(i.st==="pend"&&i.f===ME)l.push({id:id,t:i.t,txt:"Invitaste a "+b+" a "+gn+": pendiente.",cancel:1})
+  });
+  return l.sort(function(x,y){return(y.act||0)-(x.act||0)||y.t-x.t})
+}
+function renderBadge(){
+  var b=document.getElementById("nbad"),seen=+lsg("grnt_seen_"+ME)||0,n=notifs().filter(function(x){return x.act||x.t>seen}).length;
+  b.hidden=!n;b.textContent=n>9?"9+":String(n)
+}
+function drawNotif(){
+  var w=document.getElementById("nf-l");w.innerHTML="";
+  if(!ME){w.appendChild(el("div","hint","Entra con Google para ver tus notificaciones."));return}
+  var seen=+lsg("grnt_seen_"+ME)||0,l=notifs();
+  if(!l.length)w.appendChild(el("div","empty","Sin notificaciones. Aquí verás invitaciones a carreras y quién aceptó."));
+  l.forEach(function(n){
+    var c=el("div","nt"+((n.act||n.t>seen)?" new":"")),p=document.createElement("div");p.textContent=n.txt;c.appendChild(p);
+    var tm=document.createElement("time");tm.textContent=new Date(n.t).toLocaleString("es-CL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});c.appendChild(tm);
+    if(n.act){var r=el("div","acts2"),ok=el("button","sm","Aceptar"),no=el("button","sm","Rechazar");ok.onclick=function(){answerInv(n.id,true)};no.onclick=function(){answerInv(n.id,false)};r.appendChild(ok);r.appendChild(no);c.appendChild(r)}
+    if(n.cancel){var r2=el("div","acts2"),cx=el("button","sm","Retirar invitación");cx.onclick=function(){DB.doc("invitaciones/"+n.id).delete().catch(function(){})};r2.appendChild(cx);c.appendChild(r2)}
+    w.appendChild(c)})
+}
+function sendInv(g,to,du){
+  if(!DB||!ME||!to)return;var id=invId(g,ME,to),cur=INV[id];if(cur&&cur.st==="pend")return;
+  DB.doc("invitaciones/"+id).set({g:g,f:ME,to:to,st:"pend",t:Date.now(),du:!!du}).catch(function(){});
+  if(!att(g,ME))setAtt(g,"voy")
+}
+function answerInv(id,ok){
+  var i=INV[id];if(!i||!DB||i.to!==ME)return;
+  DB.doc("invitaciones/"+id).set({g:i.g,f:i.f,to:i.to,st:ok?"ok":"no",t:Date.now(),du:!!i.du}).catch(function(){});
+  var a=att(i.g,ME);if(ok&&(!a||a.st==="no"))setAtt(i.g,"voy")
+}
+function inviteBlock(g,e){
+  var b=el("div","inv"),du=tags(e).indexOf("Dupla")>=0;
+  b.appendChild(el("h4","",du?"Invitar a mi dupla":"Invitar a un compañero"));
+  var row=el("div","row"),sel=el("select","st");sel.setAttribute("aria-label","Compañero");
+  MEM.filter(function(m){return m.k!==ME}).forEach(function(m){var o=document.createElement("option");o.value=m.k;o.textContent=m.n;sel.appendChild(o)});
+  var bt=el("button","sm",du?"Invitar a competir en dupla":"Invitar a esta carrera");
+  bt.onclick=function(){sendInv(g,sel.value,du);bt.textContent="Invitación enviada"};
+  row.appendChild(sel);row.appendChild(bt);b.appendChild(row);
+  Object.keys(INV).forEach(function(id){
+    var i=INV[id];if(i.g!==g||(i.f!==ME&&i.to!==ME))return;
+    var d=el("div","row"),t=document.createElement("span"),est=i.st==="pend"?"pendiente":i.st==="ok"?"aceptó":"rechazó";
+    t.textContent=i.f===ME?"Invitaste a "+mname(i.to)+": "+est+".":mname(i.f)+" te invitó: "+est+".";d.appendChild(t);
+    if(i.to===ME&&i.st==="pend"){var ok=el("button","sm","Aceptar"),no=el("button","sm","Rechazar");ok.onclick=function(){answerInv(id,true)};no.onclick=function(){answerInv(id,false)};d.appendChild(ok);d.appendChild(no)}
+    b.appendChild(d)});
+  return b
+}
+function dayChips(y,m,d){
+  var iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),seen={},w=null;
+  E.forEach(function(e){if(e.iso!==iso)return;var k=gk(e);if(seen[k])return;seen[k]=1;
+    MEM.forEach(function(mm){var a=att(k,mm.k);if(a&&(a.st==="voy"||a.st==="tal")){if(!w)w=el("div","mchips");var b=el("button","mchip");b.textContent=mm.s+(a.st==="tal"?"?":"");b.style.background=mm.c;b.setAttribute("aria-label",mm.n+": "+gname(grp(k))+(a.st==="tal"?" (tal vez)":""));b.onclick=function(ev){ev.stopPropagation();SEL=e.id;OPEN=1;render()};w.appendChild(b)}})});
+  return w
+}
+function monthAct(y,m){
+  var w=el("div","mact"),rows=[],seen={};
+  E.forEach(function(e){if(e.y!==y||e.m!==m+1)return;var k=gk(e);if(seen[k])return;seen[k]=1;MEM.forEach(function(mm){var a=att(k,mm.k);if(a&&(a.st==="voy"||a.st==="tal"))rows.push({e:e,k:k,m:mm,a:a})})});
+  if(!rows.length)return w;
+  rows.sort(function(x,z){return x.e.iso<z.e.iso?-1:x.e.iso>z.e.iso?1:0});
+  var h=el("h4","","Actividades del equipo este mes");w.appendChild(h);
+  rows.forEach(function(r){var d=el("div","ma"),i=document.createElement("i");i.style.background=r.m.c;d.appendChild(i);var t=document.createElement("span");t.textContent=r.e.d+" "+MES[r.e.m-1].slice(0,3)+" · "+r.m.n+(r.a.st==="tal"?" (tal vez)":"")+" · "+gname(grp(r.k))+" "+(r.a.km?kl(r.a.km):gkms(grp(r.k)))+starTxt(r.a.s);d.appendChild(t);d.style.cursor="pointer";d.onclick=function(){SEL=r.e.id;OPEN=1;render()};w.appendChild(d)});
+  return w
+}
+ajApply();render();
 
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
