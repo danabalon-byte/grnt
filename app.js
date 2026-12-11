@@ -30,6 +30,16 @@ function ttl(e){return BREV[e.c]?"Brevet "+kmT(e)+" · "+CL[e.c].n:nmE(e)+" · "
 function fmt(e){return DIA[e.dt.getDay()]+" "+e.d+(e.fin?" al "+DIA[new Date(e.y,e.m-1,e.fin).getDay()]+" "+e.fin:"")+" de "+MES[e.m-1]+" de "+e.y+(e.ten?" (fecha tentativa)":"")}
 function gcal(e){var s=e.iso.replace(/-/g,""),n=new Date(e.y,e.m-1,(e.fin||e.d)+1),en=""+n.getFullYear()+String(n.getMonth()+1).padStart(2,"0")+String(n.getDate()).padStart(2,"0");
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(ttl(e))+"&dates="+s+"/"+en+"&details="+encodeURIComponent(ttl(e)+". "+(e.note||"Horario de partida e inscripción por confirmar."))}
+function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function icsFile(e){
+  var p2=function(n){return String(n).padStart(2,"0")},s0=e.iso.replace(/-/g,""),n=new Date(e.y,e.m-1,(e.fin||e.d)+1),en=""+n.getFullYear()+p2(n.getMonth()+1)+p2(n.getDate()),st=new Date(),ds=""+st.getUTCFullYear()+p2(st.getUTCMonth()+1)+p2(st.getUTCDate())+"T"+p2(st.getUTCHours())+p2(st.getUTCMinutes())+p2(st.getUTCSeconds())+"Z";
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//GRNT//Calendario//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+s0+"-"+gk(e)+"@grnt","DTSTAMP:"+ds,"DTSTART;VALUE=DATE:"+s0,"DTEND;VALUE=DATE:"+en,"SUMMARY:"+icsEsc(ttl(e)),"DESCRIPTION:"+icsEsc(e.note||"Horario de partida e inscripción por confirmar."),"END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n"
+}
+function addCal(e){
+  var b=new Blob([icsFile(e)],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download="grnt-"+e.iso+".ics";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},4000)
+}
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-cal]");if(!t)return;ev.preventDefault();ev.stopPropagation();var id=t.getAttribute("data-cal"),e=E.filter(function(x){return String(x.id)===id})[0];if(e)addCal(e)},true);
 function dtags(e){var t=tags(e).filter(function(x){return DISC.indexOf(x)>=0});if(t.some(function(x){return x==="XCM"||x==="XCO"||x==="DH"||x==="Enduro"}))t=t.filter(function(x){return x!=="MTB"});return t}
 function pdok(e){if(AJ.disc===null)return true;var t=dtags(e);return !t.length||t.some(function(x){return AJ.disc.indexOf(x)>=0})}
 function vis(e){return F.km[e.km]&&F.club[e.c]&&tpok(e)&&pdok(e)}
@@ -40,7 +50,7 @@ function renderTop(){
   var n=E.filter(function(e){return e.km===600&&until(e)>=0})[0];
   document.getElementById("sr-days").textContent="El 600 del SR 2026 es el "+E[1].d+"/"+E[1].m+" ("+when(E[1])+").";
   var h=document.getElementById("hero"),e=E[1];
-  h.innerHTML='<div class="k">Única fecha de 600 que cuenta para el SR 2026</div><div class="big">'+DIA[e.dt.getDay()]+' 28 dic</div><div class="sub">'+CL[e.c].s+' · '+when(e)+'</div><div class="note">Es el único 600 de 2026 en tu lista y corre en Valdivia. Si no calza, el siguiente 600 ya es de 2027 (15 ene en Santiago) y sirve para armar el SR 2027.</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+gcal(e)+'">Agregar al calendario</a></div>';
+  h.innerHTML='<div class="k">Única fecha de 600 que cuenta para el SR 2026</div><div class="big">'+DIA[e.dt.getDay()]+' 28 dic</div><div class="sub">'+CL[e.c].s+' · '+when(e)+'</div><div class="note">Es el único 600 de 2026 en tu lista y corre en Valdivia. Si no calza, el siguiente 600 ya es de 2027 (15 ene en Santiago) y sirve para armar el SR 2027.</div><div class="row"><button class="btn" data-cal="'+e.id+'">Agregar al calendario</button></div>';
   var g=document.getElementById("gbstrip");g.innerHTML="";
   E.filter(function(x){return isGB(x)}).forEach(function(x){var b=el("button","s600 gbc"+(until(x)<0?" past":""),'<span class="d">'+x.d+' '+MES[x.m-1].slice(0,3)+" "+String(x.y).slice(2)+'</span><span class="w">'+DIA[x.dt.getDay()]+'</span><span class="km">'+x.km+' km</span><span class="n">'+when(x)+'</span>');b.onclick=function(){SEL=x.id;OPEN=1;render()};g.appendChild(b)});
   var s=document.getElementById("strip");s.innerHTML="";
@@ -86,7 +96,7 @@ function detail(){
   var d=document.getElementById("detail");d.innerHTML="";var ov=document.getElementById("ov");ov.hidden=!OPEN;
   var e=E.filter(function(x){return x.id===SEL})[0];if(!e||!OPEN)return;
   var o=same(e),w=o.length?'<div class="warn">Mismo día: '+o.map(function(x){return x.nm?x.nm+" ("+x.lb+")":x.km+" km ("+CL[x.c].t+")"}).join(", ")+(o.some(function(x){return gk(x)===gk(e)})?". Mismo evento, elige una.":".")+'</div>':"";
-  var x=el("div","det",'<div class="dtop"><div><div class="t">'+(BREV[e.c]?"Brevet "+kmT(e)+" · "+CL[e.c].n:nmE(e)+" · "+kmT(e))+' · '+fmt(e)+'</div><div class="s">'+nmE(e)+' · '+plc(e)+' · '+when(e)+'</div>'+'<div class="s" style="margin-top:6px">'+(e.nm?'Fuente: ':'Organiza: ')+CL[e.c].n+(tags(e).length?(e.nm?' · Disciplina: ':' · Tipo: ')+tags(e).join(", ")+(e.nm?'':' (por verificar)'):'')+'</div>'+(e.who?'<div class="s" style="margin-top:6px"><b>Asiste: '+e.who+'</b></div>':"")+(e.note?'<div class="s" style="margin-top:6px;max-width:56ch">'+e.note+'</div>':"")+w+'</div><a class="btn" target="_blank" rel="noopener" href="'+gcal(e)+'">Agregar al calendario</a></div>');
+  var x=el("div","det",'<div class="dtop"><div><div class="t">'+(BREV[e.c]?"Brevet "+kmT(e)+" · "+CL[e.c].n:nmE(e)+" · "+kmT(e))+' · '+fmt(e)+'</div><div class="s">'+nmE(e)+' · '+plc(e)+' · '+when(e)+'</div>'+'<div class="s" style="margin-top:6px">'+(e.nm?'Fuente: ':'Organiza: ')+CL[e.c].n+(tags(e).length?(e.nm?' · Disciplina: ':' · Tipo: ')+tags(e).join(", ")+(e.nm?'':' (por verificar)'):'')+'</div>'+(e.who?'<div class="s" style="margin-top:6px"><b>Asiste: '+e.who+'</b></div>':"")+(e.note?'<div class="s" style="margin-top:6px;max-width:56ch">'+e.note+'</div>':"")+w+'</div><span class="calw"><button class="btn" data-cal="'+e.id+'">Agregar al calendario</button><a class="calg" target="_blank" rel="noopener" href="'+gcal(e)+'">o en Google Calendar (web)</a></span></div>');
   x.appendChild(teamBlock(e));
   if(e.km===600)x.style.borderLeftColor="var(--m600)";else x.style.borderLeftColor=e.km===200?"var(--d200)":e.km===300?"var(--d300)":e.km===400?"var(--d400)":"var(--d250)";
   d.appendChild(x)
@@ -127,8 +137,8 @@ function list(){
     var key=e.y+"-"+e.m;
     if(key!==cur){cur=key;l.appendChild(el("div","mh",MES[e.m-1][0].toUpperCase()+MES[e.m-1].slice(1)+" "+e.y))}
     var o=same(e).length?" · mismo día con otra distancia":"";
-    var r=el("div","li l"+e.km+(isGB(e)?" gbrow":""),'<div class="dt">'+e.d+'<small>'+DIA[e.dt.getDay()].slice(0,3)+'</small></div><div><span class="km" style="color:'+(e.km===600?'var(--m600)':'inherit')+'">'+(e.km?e.km+' km':'distancia por confirmar')+'</span><div class="cl">'+(isGB(e)?'<span class="gbtag">'+CL[e.c].s+'</span> ':CL[e.c].s+' · '+CL[e.c].z)+o+(e.who?' · <b>Asiste '+e.who+'</b>':'')+goers(e)+'</div></div><div class="ac"><span>'+when(e)+'</span><a href="'+gcal(e)+'" target="_blank" rel="noopener">Agregar al calendario</a></div>');
-    r.onclick=function(ev){if(ev.target.tagName!=="A"){SEL=e.id;OPEN=1;render()}};
+    var r=el("div","li l"+e.km+(isGB(e)?" gbrow":""),'<div class="dt">'+e.d+'<small>'+DIA[e.dt.getDay()].slice(0,3)+'</small></div><div><span class="km" style="color:'+(e.km===600?'var(--m600)':'inherit')+'">'+(e.km?e.km+' km':'distancia por confirmar')+'</span><div class="cl">'+(isGB(e)?'<span class="gbtag">'+CL[e.c].s+'</span> ':CL[e.c].s+' · '+CL[e.c].z)+o+(e.who?' · <b>Asiste '+e.who+'</b>':'')+goers(e)+'</div></div><div class="ac"><span>'+when(e)+'</span><button class="calx" data-cal="'+e.id+'">Agregar al calendario</button></div>');
+    r.onclick=function(ev){if(!ev.target.closest("a,[data-cal]")){SEL=e.id;OPEN=1;render()}};
     l.appendChild(r)});
   v.appendChild(l)
 }
@@ -188,14 +198,17 @@ function stBtns(g,member,evs){
 function teamBlock(e){
   var g=gk(e),evs=E.filter(function(x){return gk(x)===g}),box=el("div","tb");
   box.appendChild(el("h4","","Quiénes van"));
-  MEM.forEach(function(m){var r=el("div","mr");var b=el("b");b.textContent=m.n;r.appendChild(b);r.appendChild(stBtns(g,m.k,evs));box.appendChild(r)});
+  MEM.forEach(function(m){var r=el("div","mr");var b=el("b");b.textContent=m.n;r.appendChild(b);r.appendChild(stBtns(g,m.k,evs));var ib=invBtn(g,m.k,e);if(ib)r.appendChild(ib);box.appendChild(r)});
   if(!ME)box.appendChild(el("div","hint","Entra con Google (botón superior) para marcar tu asistencia."));
-  if(DB&&ME)box.appendChild(inviteBlock(g,e));
+  var ibk=DB&&ME?inviteBlock(g,e):null;if(ibk)box.appendChild(ibk);
   var f=FIC[g]||{};
   var fi=el("div","fi");
   [["precio","Valor / inscripción"],["lugar","Lugar de la carrera"],["nota","Notas del equipo"]].forEach(function(c){
     var l=el("label"),t=document.createElement("span");t.textContent=c[1];var i=document.createElement(c[0]==="nota"?"textarea":"input");i.value=f[c[0]]||"";i.setAttribute("data-f",c[0]);if(c[0]==="nota")i.rows=2;i.placeholder="por completar";if(!DB)i.disabled=true;l.appendChild(t);l.appendChild(i);fi.appendChild(l)});
   box.appendChild(fi);
+  if(!DB){var av=el("div","inv"),ap=el("div","hint",DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue.":DBST==="off"?"Esta copia no tiene base de datos del equipo: la ficha es solo de lectura.":"Para editar la ficha tienes que entrar con Google. Solo los 4 integrantes pueden editarla.");av.appendChild(ap);
+    if(DBST!=="off"&&window.GRNT_BACKEND){var eb=el("button","sm","Entrar con Google");eb.onclick=function(){eb.disabled=true;window.GRNT_BACKEND.signIn().catch(function(x){eb.disabled=false;eb.textContent="Reintentar ("+((x&&x.code)||"error")+")"})};av.appendChild(eb)}
+    box.appendChild(av)}
   var sv=el("button","sm","Guardar ficha");sv.disabled=!DB;
   sv.onclick=function(){var d={t:Date.now()};fi.querySelectorAll("[data-f]").forEach(function(i){d[i.getAttribute("data-f")]=i.value.slice(0,600)});DB.doc("fichas/"+g).set(d).then(function(){sv.textContent="Guardado"}).catch(function(){sv.textContent="No se pudo guardar"})};
   box.appendChild(sv);
@@ -275,14 +288,14 @@ function picker(){
   var ws=["who","who2"].map(function(i){var w=document.getElementById(i);if(w)w.innerHTML="";return w}).filter(Boolean);
   var t=document.getElementById("dbmsg"),t2=document.getElementById("pf-h"),bi=document.getElementById("b-in"),msg;
   bi.hidden=true;
-  function doIn(btn){btn.disabled=true;window.GRNT_BACKEND.signIn().catch(function(){btn.disabled=false;t.textContent="No se pudo iniciar sesión. Reintenta."})}
+  function doIn(btn){btn.disabled=true;window.GRNT_BACKEND.signIn().catch(function(x){btn.disabled=false;var c=(x&&x.code)||"error";t.textContent=c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"?"Cerraste la ventana de Google. Reintenta.":"No se pudo iniciar sesión (código: "+c+"). Reintenta."})}
   if(DBST==="ok"&&ME){
     var m=MEM.filter(function(x){return x.k===ME})[0];
     ws.forEach(function(w){var sp=el("span","");sp.style.cssText="font-weight:700;margin-right:8px";sp.textContent="Sesión: "+(m?m.n:ME);w.appendChild(sp);var so=el("button","chip","Salir");so.onclick=function(){if(window.GRNT_BACKEND)window.GRNT_BACKEND.signOut().then(function(){location.reload()})};w.appendChild(so)});
     msg="Conectado: lo que marques lo ven los otros tres al instante, también sin conexión (se sincroniza al volver)."
   }else{
     if(DBST==="out"||DBST==="denied"||DBST==="err"){bi.hidden=false;bi.disabled=false;bi.onclick=function(){doIn(bi)};ws.forEach(function(w){var si=el("button","chip","Entrar con Google");si.onclick=function(){doIn(si)};w.appendChild(si)})}
-    msg=DBST==="wait"?"Conectando con los datos del equipo…":DBST==="out"?"Entra con tu cuenta de Google para marcar asistencia y editar fichas. El calendario se ve sin entrar.":DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue o entra con otra.":DBST==="off"?"Esta copia aún no tiene configurada la base de datos del equipo: puedes mirar el calendario, pero no guardar asistencia.":"No se pudo conectar con los datos del equipo. Revisa tu conexión."
+    msg=DBST==="wait"?"Conectando con los datos del equipo…":DBST==="out"?"Entra con tu cuenta de Google para marcar asistencia y editar fichas. El calendario se ve sin entrar."+(window.GRNT_AUTHERR?" (Error al volver de Google: "+window.GRNT_AUTHERR+")":""):DBST==="denied"?"Esta cuenta de Google no está autorizada en el equipo. Pídele a Diego que la agregue o entra con otra.":DBST==="off"?"Esta copia aún no tiene configurada la base de datos del equipo: puedes mirar el calendario, pero no guardar asistencia.":"No se pudo conectar con los datos del equipo. Revisa tu conexión."
   }
   if(t)t.textContent=msg;
   if(t2)t2.textContent=DBST==="ok"?"Tus ajustes se guardan en tu cuenta y te siguen a cualquier teléfono.":"Sin sesión: tus ajustes se guardan solo en este teléfono."
@@ -443,20 +456,21 @@ function answerInv(id,ok){
   DB.doc("invitaciones/"+id).set({g:i.g,f:i.f,to:i.to,st:ok?"ok":"no",t:Date.now(),du:!!i.du}).catch(function(){});
   var a=att(i.g,ME);if(ok&&(!a||a.st==="no"))setAtt(i.g,"voy")
 }
+function invBtn(g,to,e){
+  if(!DB||!ME||to===ME)return null;
+  var a=att(g,to);if(a&&a.st==="voy")return null;
+  var du=tags(e).indexOf("Dupla")>=0,cur=INV[invId(g,ME,to)],st=cur&&cur.st,b=el("button","sm inv1");
+  if(st==="pend"){b.textContent="Invitación pendiente";b.disabled=true}
+  else if(st==="ok"){b.textContent="Aceptó tu invitación";b.disabled=true}
+  else{b.textContent=st==="no"?"Rechazó · volver a invitar":du?"Invitar a dupla":"Invitar";b.onclick=function(){sendInv(g,to,du);b.textContent="Invitación pendiente";b.disabled=true}}
+  return b
+}
 function inviteBlock(g,e){
-  var b=el("div","inv"),du=tags(e).indexOf("Dupla")>=0;
-  b.appendChild(el("h4","",du?"Invitar a mi dupla":"Invitar a un compañero"));
-  var row=el("div","row"),sel=el("select","st");sel.setAttribute("aria-label","Compañero");
-  MEM.filter(function(m){return m.k!==ME}).forEach(function(m){var o=document.createElement("option");o.value=m.k;o.textContent=m.n;sel.appendChild(o)});
-  var bt=el("button","sm",du?"Invitar a competir en dupla":"Invitar a esta carrera");
-  bt.onclick=function(){sendInv(g,sel.value,du);bt.textContent="Invitación enviada"};
-  row.appendChild(sel);row.appendChild(bt);b.appendChild(row);
-  Object.keys(INV).forEach(function(id){
-    var i=INV[id];if(i.g!==g||(i.f!==ME&&i.to!==ME))return;
-    var d=el("div","row"),t=document.createElement("span"),est=i.st==="pend"?"pendiente":i.st==="ok"?"aceptó":"rechazó";
-    t.textContent=i.f===ME?"Invitaste a "+mname(i.to)+": "+est+".":mname(i.f)+" te invitó: "+est+".";d.appendChild(t);
-    if(i.to===ME&&i.st==="pend"){var ok=el("button","sm","Aceptar"),no=el("button","sm","Rechazar");ok.onclick=function(){answerInv(id,true)};no.onclick=function(){answerInv(id,false)};d.appendChild(ok);d.appendChild(no)}
-    b.appendChild(d)});
+  var rec=Object.keys(INV).filter(function(id){var i=INV[id];return i.g===g&&i.to===ME&&i.st==="pend"});
+  if(!rec.length)return null;
+  var b=el("div","inv");
+  rec.forEach(function(id){var i=INV[id],d=el("div","row"),t=document.createElement("span");t.textContent=mname(i.f)+(i.du?" te invita a competir en dupla.":" te invita a esta carrera.");d.appendChild(t);
+    var ok=el("button","sm","Aceptar"),no=el("button","sm","Rechazar");ok.onclick=function(){answerInv(id,true)};no.onclick=function(){answerInv(id,false)};d.appendChild(ok);d.appendChild(no);b.appendChild(d)});
   return b
 }
 function dayChips(y,m,d){
@@ -475,5 +489,10 @@ function monthAct(y,m){
   return w
 }
 ajApply();render();
+(function(){var last=window.pageYOffset||0,tk=false,h=document.documentElement;
+  function f(){tk=false;var y=window.pageYOffset||0,d=y-last,fin=window.innerHeight+y>=document.documentElement.scrollHeight-40;
+    if(y<80||fin||d<-6)h.classList.remove("navh");else if(d>8)h.classList.add("navh");
+    if(Math.abs(d)>6||y<80)last=y}
+  window.addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(f)}},{passive:true})})();
 
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

@@ -1,5 +1,5 @@
 // Service worker de GRNT. La caché se versiona sola con un hash de los archivos (lo escribe build.py).
-const CACHE = 'grnt-shell-a0cee01359';
+const CACHE = 'grnt-shell-3fcb0408d3';
 const SHELL = ["./", "index.html", "styles.css", "app.js", "backend-firebase.js", "firebase-config.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "fonts/barlow-condensed-latin-600-normal.woff2", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 // Solo borra cachés propias (mismo origen que Camino y Campo en github.io: no tocar las ajenas).
