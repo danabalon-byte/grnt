@@ -2,8 +2,12 @@
    Todo se guarda solo en este dispositivo (localStorage). No escribe nada en la base de datos. */
 (function () {
   "use strict";
-  var APP_VER = 3;
+  var APP_VER = 4;
   var NEWS = [
+    { v: 4, f: "10 dic 2026", t: [
+      "**Mis secciones**: en Tarjetas ahora ves hasta 3 secciones tuyas. Tú les pones nombre y eliges disciplina, distancia, mes, objetivo, organizador y formato en **Perfil > Mis secciones**.",
+      "Un **buscador** dentro de **Filtro** para encontrar carreras por nombre, lugar, organizador o distancia."
+    ] },
     { v: 3, f: "10 dic 2026", t: [
       "**Recorrido interactivo** para aprender GRNT paso a paso. Está en el botón **?** de arriba y en Perfil > Ayuda.",
       "**Aviso de versión nueva**: cuando GRNT se actualice verás una barra abajo con el botón **Actualizar**.",

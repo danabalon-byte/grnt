@@ -26,6 +26,7 @@
     <p>94 opciones entre el 12 dic 2026 y el 5 dic 2027: brevets, gravel, granfondo y las pruebas del calendario Stay Ride 2027 (ruta, gravel y MTB: XCM, XCO, DH y Enduro). Cada integrante de TEAM GRNT marca a cuáles va y con qué prioridad (1 a 5 estrellas).</p>
   </div>
   <div class="sr" id="obj"></div>
+  <div id="herowrap" style="display:none"><div class="hero" id="hero"></div></div>
   <div class="sr" id="srbox" style="display:none">
     <div class="meds" aria-label="Avance Super Randonneur 2026">
       <div class="med"><i>✓</i>200</div><div class="med"><i>✓</i>300</div><div class="med"><i>✓</i>400</div><div class="med pend"><i>600</i>falta</div>
@@ -42,9 +43,9 @@
   <p class="hint">Toca a un compañero para ver sus carreras y su prioridad.</p>
   <div class="mchipsrow" id="mchips"></div>
 </section>
-<section aria-labelledby="h-600" data-v="cards">
+<section id="mysec" data-v="cards" aria-label="Mis secciones"></section>
+<div id="legacy" hidden><section aria-labelledby="h-600" data-v="cards">
   <h2 class="sec" id="h-600">Los 600</h2>
-  <div id="herowrap" style="display:none"><div class="hero" id="hero"></div></div>
   <h3 style="font-size:20px;margin:18px 0 8px">Los 600 de toda la temporada</h3>
   <div class="strip" id="strip"></div>
 </section>
@@ -52,7 +53,7 @@
   <h2 class="sec" id="h-gb">Giro Biciados</h2>
   <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Sus brevets y BikingMan Chile, que también organizan, con todas sus fechas marcadas con borde punteado naranja en el calendario y la lista. Dónde corren sus brevets: por verificar.</p>
   <div class="strip" id="gbstrip"></div>
-</section>
+</section></div>
 
 
 
@@ -106,6 +107,9 @@
     <div class="pick"><b>Disciplinas que quiero ver</b><span id="discsel" class="grp"></span></div>
     <p class="hint">Las que apagues se ocultan del calendario, las tarjetas y tu agenda. MTB cubre las pruebas de MTB sin subtipo; XCM, XCO, DH y Enduro se eligen aparte.</p>
     <div class="pick"><b>Super Randonneur</b><span id="srsel" class="grp"></span></div>
+    <h4>Mis secciones</h4>
+    <p class="hint">Hasta 3 secciones con las carreras que quieres ver en Tarjetas. Ponles nombre y elige disciplina, distancia, mes, objetivo, organizador y formato.</p>
+    <div id="secedit"></div>
     <h4>Mis objetivos</h4>
     <button class="chip" id="b-agenda" style="align-self:flex-start">Ver mi agenda completa</button>
     <div id="pf-goals"></div>
